@@ -1,0 +1,1823 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>日本語 · Nihongo Dashboard</title>
+
+  <!-- Google Fonts: Noto Serif JP for Japanese flair, DM Mono for stats, Outfit for UI -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;700&family=DM+Mono:wght@400;500&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ============================================================
+       CSS ARCHITECTURE
+       1. Design Tokens (CSS Variables)
+       2. Reset & Base
+       3. Layout Shell (Grid/Flex)
+       4. Header / Sticky Nav
+       5. JLPT Level Selector
+       6. Content Cards (Vocab / Kanji / Grammar)
+       7. Component: Flashcard
+       8. Component: Kanji Viewer
+       9. Component: Grammar Toggle
+      10. Quiz Modal
+      11. Animations & Transitions
+      12. Responsive (Mobile-first breakpoints)
+    ============================================================ */
+
+    /* ----------------------------------------------------------
+       1. DESIGN TOKENS
+    ---------------------------------------------------------- */
+    :root {
+      /* Core palette */
+      --bg-base:      #0d0d10;
+      --bg-surface:   #13131a;
+      --bg-card:      #1a1a24;
+      --bg-card-alt:  #1f1f2e;
+      --border:       rgba(255,255,255,0.07);
+      --border-glow:  rgba(255,105,130,0.35);
+
+      /* Accent: sakura pink + torii red */
+      --sakura:       #ff6982;
+      --sakura-dim:   rgba(255,105,130,0.15);
+      --torii:        #e8412a;
+      --torii-dim:    rgba(232,65,42,0.15);
+      --gold:         #f0c060;
+      --gold-dim:     rgba(240,192,96,0.12);
+      --mint:         #56d9b4;
+      --mint-dim:     rgba(86,217,180,0.12);
+
+      /* Text */
+      --text-primary: #f0eff5;
+      --text-secondary:#a09db8;
+      --text-muted:   #5c5a72;
+
+      /* Typography */
+      --font-ui:      'Outfit', sans-serif;
+      --font-serif:   'Noto Serif JP', serif;
+      --font-mono:    'DM Mono', monospace;
+
+      /* Spacing */
+      --gap:          1.25rem;
+      --radius:       14px;
+      --radius-lg:    20px;
+
+      /* Transitions */
+      --ease:         cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* ----------------------------------------------------------
+       2. RESET & BASE
+    ---------------------------------------------------------- */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--font-ui);
+      background: var(--bg-base);
+      color: var(--text-primary);
+      min-height: 100vh;
+      line-height: 1.6;
+      /* subtle noise texture via SVG data URI */
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+    }
+
+    button { font-family: var(--font-ui); cursor: pointer; border: none; background: none; }
+    ul { list-style: none; }
+
+    /* ----------------------------------------------------------
+       3. LAYOUT SHELL
+    ---------------------------------------------------------- */
+    .app-wrapper {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 var(--gap) 4rem;
+    }
+
+    /* ----------------------------------------------------------
+       4. HEADER / STICKY NAV
+    ---------------------------------------------------------- */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(13,13,16,0.82);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--border);
+      padding: 0.85rem var(--gap);
+    }
+
+    .header-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: baseline;
+      gap: 0.5rem;
+    }
+    .brand-jp {
+      font-family: var(--font-serif);
+      font-size: 1.4rem;
+      color: var(--sakura);
+      letter-spacing: 0.02em;
+    }
+    .brand-en {
+      font-size: 0.72rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .stats-bar {
+      display: flex;
+      align-items: center;
+      gap: 1.2rem;
+      flex-wrap: wrap;
+    }
+
+    .stat-pill {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.35rem 0.85rem;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 500;
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      transition: border-color 0.2s;
+    }
+    .stat-pill:hover { border-color: var(--border-glow); }
+    .stat-pill .icon { font-size: 1rem; }
+    .stat-pill .val { color: var(--text-primary); }
+
+    .streak-val { color: var(--gold) !important; }
+    .xp-val     { color: var(--mint)  !important; }
+
+    .motivational {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      font-style: italic;
+      max-width: 220px;
+      text-align: right;
+      line-height: 1.4;
+    }
+
+    /* ----------------------------------------------------------
+       5. JLPT LEVEL SELECTOR
+    ---------------------------------------------------------- */
+    .level-nav-wrap {
+      padding: 2rem 0 1rem;
+      position: relative;
+    }
+
+    .level-nav {
+      display: flex;
+      gap: 0.6rem;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .level-btn {
+      position: relative;
+      padding: 0.6rem 1.6rem;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      transition: all 0.28s var(--ease);
+      overflow: hidden;
+    }
+    .level-btn::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      opacity: 0;
+      transition: opacity 0.28s;
+    }
+    .level-btn:hover {
+      border-color: var(--sakura);
+      color: var(--text-primary);
+      transform: translateY(-2px);
+    }
+
+    /* Active state — each level has its own accent */
+    .level-btn.active {
+      color: #fff;
+      border-color: transparent;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 22px rgba(0,0,0,0.45);
+    }
+    /* Per-level color themes */
+    [data-level="N5"].active { background: linear-gradient(135deg,#56d9b4,#1db98c); box-shadow: 0 4px 24px rgba(86,217,180,0.35); }
+    [data-level="N4"].active { background: linear-gradient(135deg,#6ab4f5,#3a82d0); box-shadow: 0 4px 24px rgba(106,180,245,0.35); }
+    [data-level="N3"].active { background: linear-gradient(135deg,#c77dff,#7b2fff); box-shadow: 0 4px 24px rgba(199,125,255,0.35); }
+    [data-level="N2"].active { background: linear-gradient(135deg,#f0c060,#d4892a); box-shadow: 0 4px 24px rgba(240,192,96,0.35); }
+    [data-level="N1"].active { background: linear-gradient(135deg,#ff6982,#e8412a); box-shadow: 0 4px 24px rgba(232,65,42,0.35); }
+
+    .level-badge {
+      position: absolute;
+      top: -4px; right: -4px;
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      background: var(--sakura);
+      border: 2px solid var(--bg-base);
+      display: none;
+    }
+    .level-btn.active .level-badge { display: block; }
+
+    .level-label {
+      display: block;
+      text-align: center;
+      margin-top: 0.6rem;
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    /* ----------------------------------------------------------
+       6. CONTENT CARDS GRID
+    ---------------------------------------------------------- */
+    .level-panel { display: none; }
+    .level-panel.active {
+      display: block;
+      animation: panelIn 0.45s var(--ease) forwards;
+    }
+
+    @keyframes panelIn {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0);    }
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: var(--gap);
+      margin-top: 1.2rem;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      transition: border-color 0.25s, box-shadow 0.25s;
+      position: relative;
+      overflow: hidden;
+    }
+    .card::after {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    }
+    .card-vocab::after  { background: linear-gradient(90deg, var(--mint), transparent); }
+    .card-kanji::after  { background: linear-gradient(90deg, var(--sakura), transparent); }
+    .card-grammar::after{ background: linear-gradient(90deg, var(--gold), transparent); }
+
+    .card:hover {
+      border-color: var(--border-glow);
+      box-shadow: 0 8px 36px rgba(0,0,0,0.35);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .card-title {
+      font-size: 0.68rem;
+      font-weight: 600;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+    .card-icon {
+      font-size: 1.2rem;
+      line-height: 1;
+    }
+
+    /* ----------------------------------------------------------
+       7. COMPONENT: VOCABULARY FLASHCARD
+    ---------------------------------------------------------- */
+    .flashcard-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.8rem;
+    }
+
+    .flashcard {
+      width: 100%;
+      min-height: 140px;
+      perspective: 900px;
+      cursor: pointer;
+    }
+    .flashcard-inner {
+      position: relative;
+      width: 100%;
+      height: 140px;
+      transform-style: preserve-3d;
+      transition: transform 0.55s var(--ease);
+    }
+    .flashcard.flipped .flashcard-inner {
+      transform: rotateY(180deg);
+    }
+    .flashcard-face {
+      position: absolute;
+      inset: 0;
+      border-radius: var(--radius);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.3rem;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    .flashcard-front {
+      background: var(--bg-card-alt);
+      border: 1px solid var(--border);
+    }
+    .flashcard-back {
+      background: linear-gradient(135deg, #1a2a22, #131f1d);
+      border: 1px solid rgba(86,217,180,0.25);
+      transform: rotateY(180deg);
+    }
+    .fc-jp  { font-family: var(--font-serif); font-size: 2rem; color: var(--text-primary); }
+    .fc-kana{ font-size: 0.78rem; color: var(--text-muted); font-family: var(--font-mono); }
+    .fc-hint{ font-size: 0.65rem; color: var(--text-muted); letter-spacing: 0.08em; margin-top: 0.5rem; }
+    .fc-en  { font-size: 1.1rem; font-weight: 600; color: var(--mint); }
+    .fc-ex  { font-size: 0.72rem; color: var(--text-secondary); text-align: center; font-style: italic; padding: 0 0.5rem; }
+
+    .fc-controls {
+      display: flex;
+      gap: 0.5rem;
+      width: 100%;
+    }
+    .fc-btn {
+      flex: 1;
+      padding: 0.5rem;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      border: 1px solid var(--border);
+      background: var(--bg-card-alt);
+      color: var(--text-secondary);
+      transition: all 0.2s;
+    }
+    .fc-btn:hover { border-color: var(--mint); color: var(--mint); }
+    .fc-btn.correct:hover { border-color: var(--mint); }
+    .fc-btn.wrong:hover   { border-color: var(--sakura); color: var(--sakura); }
+
+    .wotd-label {
+      font-size: 0.65rem;
+      color: var(--text-muted);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+    .progress-dots {
+      display: flex; gap: 5px;
+    }
+    .dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--border);
+      transition: background 0.2s;
+    }
+    .dot.done { background: var(--mint); }
+    .dot.active { background: var(--text-primary); }
+
+    /* ----------------------------------------------------------
+       8. COMPONENT: KANJI VIEWER
+    ---------------------------------------------------------- */
+    .kanji-display {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.6rem;
+      flex: 1;
+    }
+    .kanji-char {
+      font-family: var(--font-serif);
+      font-size: 4.5rem;
+      line-height: 1;
+      color: var(--text-primary);
+      text-shadow: 0 0 40px rgba(255,105,130,0.25);
+      transition: all 0.35s var(--ease);
+      cursor: default;
+    }
+    .kanji-char:hover {
+      text-shadow: 0 0 60px rgba(255,105,130,0.5);
+      transform: scale(1.05);
+    }
+
+    .kanji-meta {
+      display: flex;
+      gap: 0.8rem;
+      align-items: center;
+    }
+    .kanji-reading {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+    }
+    .kanji-meaning {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--sakura);
+    }
+
+    .stroke-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 4px;
+      width: 100%;
+    }
+    .stroke-step {
+      aspect-ratio: 1;
+      background: var(--bg-card-alt);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-serif);
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      transition: all 0.2s;
+      cursor: pointer;
+      position: relative;
+    }
+    .stroke-step:hover {
+      background: var(--sakura-dim);
+      border-color: var(--sakura);
+      color: var(--text-primary);
+    }
+    .stroke-num {
+      position: absolute;
+      top: 2px; right: 4px;
+      font-family: var(--font-mono);
+      font-size: 0.5rem;
+      color: var(--text-muted);
+    }
+
+    .kanji-tags {
+      display: flex; gap: 0.4rem; flex-wrap: wrap; justify-content: center;
+    }
+    .tag {
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      font-size: 0.62rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      background: var(--sakura-dim);
+      color: var(--sakura);
+      border: 1px solid rgba(255,105,130,0.2);
+    }
+    .tag.blue  { background: rgba(106,180,245,0.12); color: #6ab4f5; border-color: rgba(106,180,245,0.2); }
+    .tag.green { background: var(--mint-dim); color: var(--mint); border-color: rgba(86,217,180,0.2); }
+
+    .kanji-nav {
+      display: flex; gap: 0.5rem;
+    }
+    .kanji-nav-btn {
+      width: 32px; height: 32px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--bg-card-alt);
+      color: var(--text-secondary);
+      font-size: 0.85rem;
+      display: flex; align-items: center; justify-content: center;
+      transition: all 0.2s;
+    }
+    .kanji-nav-btn:hover { border-color: var(--sakura); color: var(--sakura); }
+
+    /* ----------------------------------------------------------
+       9. COMPONENT: GRAMMAR TOGGLE
+    ---------------------------------------------------------- */
+    .grammar-wrap { flex: 1; display: flex; flex-direction: column; gap: 0.75rem; }
+
+    .pattern-box {
+      background: var(--bg-card-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 0.85rem 1rem;
+    }
+    .pattern-label {
+      font-size: 0.62rem;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 0.35rem;
+    }
+    .pattern-text {
+      font-family: var(--font-mono);
+      font-size: 0.88rem;
+      color: var(--text-primary);
+      line-height: 1.5;
+    }
+    .pattern-highlight {
+      color: var(--gold);
+      font-weight: 500;
+    }
+
+    .example-toggle-btn {
+      width: 100%;
+      padding: 0.55rem 1rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-card-alt);
+      color: var(--text-secondary);
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: all 0.2s;
+    }
+    .example-toggle-btn:hover { border-color: var(--gold); color: var(--gold); }
+    .example-toggle-btn .arrow {
+      transition: transform 0.3s var(--ease);
+      font-style: normal;
+    }
+    .example-toggle-btn.open .arrow { transform: rotate(180deg); }
+
+    .example-body {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.4s var(--ease), opacity 0.3s;
+      opacity: 0;
+    }
+    .example-body.open {
+      max-height: 200px;
+      opacity: 1;
+    }
+
+    .example-sentence {
+      background: var(--bg-card-alt);
+      border-left: 2px solid var(--gold);
+      border-radius: 0 var(--radius) var(--radius) 0;
+      padding: 0.75rem 1rem;
+      margin-top: 0.4rem;
+    }
+    .ex-jp  { font-family: var(--font-serif); font-size: 0.95rem; color: var(--text-primary); }
+    .ex-rom { font-size: 0.7rem; color: var(--text-muted); font-family: var(--font-mono); margin-top: 0.2rem; }
+    .ex-en  { font-size: 0.78rem; color: var(--gold); margin-top: 0.35rem; font-weight: 500; }
+
+    .grammar-tip {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+      padding: 0.5rem 0.75rem;
+      border-radius: var(--radius);
+      background: var(--gold-dim);
+      border: 1px solid rgba(240,192,96,0.12);
+    }
+
+    /* ----------------------------------------------------------
+       10. QUIZ MODAL
+    ---------------------------------------------------------- */
+    .quiz-trigger-wrap {
+      display: flex;
+      justify-content: center;
+      margin-top: 2rem;
+    }
+
+    .quiz-trigger-btn {
+      padding: 0.9rem 2.5rem;
+      border-radius: 999px;
+      background: linear-gradient(135deg, var(--sakura), var(--torii));
+      color: #fff;
+      font-size: 0.88rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      box-shadow: 0 4px 28px rgba(232,65,42,0.35);
+      transition: all 0.28s var(--ease);
+      position: relative;
+      overflow: hidden;
+    }
+    .quiz-trigger-btn::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: rgba(255,255,255,0.12);
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+    .quiz-trigger-btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 36px rgba(232,65,42,0.5);
+    }
+    .quiz-trigger-btn:hover::before { opacity: 1; }
+    .quiz-trigger-btn:active { transform: translateY(-1px); }
+
+    /* Modal overlay */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.75);
+      backdrop-filter: blur(8px);
+      z-index: 200;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.35s;
+    }
+    .modal-overlay.open {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    .modal-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border-glow);
+      border-radius: var(--radius-lg);
+      padding: 2rem;
+      width: 100%;
+      max-width: 480px;
+      position: relative;
+      transform: translateY(30px) scale(0.96);
+      transition: transform 0.4s var(--ease);
+      box-shadow: 0 24px 80px rgba(0,0,0,0.6);
+    }
+    .modal-overlay.open .modal-box {
+      transform: translateY(0) scale(1);
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 1rem; right: 1rem;
+      width: 30px; height: 30px;
+      border-radius: 50%;
+      background: var(--bg-card-alt);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 1rem;
+      display: flex; align-items: center; justify-content: center;
+      transition: all 0.2s;
+    }
+    .modal-close:hover { border-color: var(--sakura); color: var(--sakura); }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1.5rem;
+    }
+    .modal-title { font-size: 1.1rem; font-weight: 700; }
+    .modal-timer {
+      margin-left: auto;
+      font-family: var(--font-mono);
+      font-size: 1.4rem;
+      font-weight: 500;
+      color: var(--sakura);
+      min-width: 40px;
+      text-align: right;
+    }
+    .modal-timer.warn { color: var(--torii); animation: pulse 0.6s infinite; }
+
+    @keyframes pulse { 0%,100% { opacity:1; } 50% { opacity:0.5; } }
+
+    .progress-bar-wrap {
+      width: 100%;
+      height: 4px;
+      background: var(--border);
+      border-radius: 999px;
+      margin-bottom: 1.5rem;
+      overflow: hidden;
+    }
+    .progress-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--sakura), var(--torii));
+      border-radius: 999px;
+      transition: width 1s linear;
+    }
+
+    .quiz-q-num {
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      color: var(--text-muted);
+      letter-spacing: 0.1em;
+      margin-bottom: 0.5rem;
+    }
+    .quiz-question {
+      font-size: 1rem;
+      font-weight: 500;
+      color: var(--text-primary);
+      margin-bottom: 1.2rem;
+      line-height: 1.55;
+    }
+    .quiz-jp {
+      font-family: var(--font-serif);
+      font-size: 1.5rem;
+      display: block;
+      margin-bottom: 0.3rem;
+      color: var(--text-primary);
+    }
+
+    .quiz-options {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.6rem;
+    }
+    .quiz-opt {
+      padding: 0.7rem 1rem;
+      border-radius: var(--radius);
+      border: 1.5px solid var(--border);
+      background: var(--bg-card-alt);
+      color: var(--text-secondary);
+      font-size: 0.84rem;
+      font-weight: 500;
+      text-align: left;
+      transition: all 0.2s;
+    }
+    .quiz-opt:hover:not(:disabled) {
+      border-color: var(--sakura);
+      color: var(--text-primary);
+      background: var(--sakura-dim);
+    }
+    .quiz-opt.correct { border-color: var(--mint) !important; background: var(--mint-dim) !important; color: var(--mint) !important; }
+    .quiz-opt.wrong   { border-color: var(--torii) !important; background: var(--torii-dim) !important; color: var(--torii) !important; }
+
+    .quiz-feedback {
+      margin-top: 1rem;
+      text-align: center;
+      font-size: 0.8rem;
+      min-height: 1.2em;
+      font-weight: 600;
+    }
+    .quiz-feedback.ok  { color: var(--mint); }
+    .quiz-feedback.bad { color: var(--torii); }
+
+    .quiz-score-screen {
+      text-align: center;
+      padding: 1rem 0;
+    }
+    .score-jp   { font-family: var(--font-serif); font-size: 3rem; color: var(--sakura); margin-bottom: 0.5rem; }
+    .score-text { font-size: 1.4rem; font-weight: 700; margin-bottom: 0.5rem; }
+    .score-sub  { font-size: 0.82rem; color: var(--text-muted); margin-bottom: 1.5rem; }
+    .score-xp   { font-family: var(--font-mono); font-size: 0.9rem; color: var(--mint); margin-bottom: 1.2rem; }
+    .score-retry {
+      padding: 0.7rem 2rem;
+      border-radius: 999px;
+      background: linear-gradient(135deg, var(--sakura), var(--torii));
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.85rem;
+      transition: all 0.25s var(--ease);
+    }
+    .score-retry:hover { transform: translateY(-2px); box-shadow: 0 4px 20px rgba(232,65,42,0.4); }
+
+    /* ----------------------------------------------------------
+       11. MISC ANIMATIONS
+    ---------------------------------------------------------- */
+    .fade-in {
+      animation: fadeIn 0.5s var(--ease) forwards;
+    }
+    @keyframes fadeIn { from { opacity:0; } to { opacity:1; } }
+
+    /* Sakura petal decoration */
+    .petal-deco {
+      position: fixed;
+      font-size: 1.2rem;
+      pointer-events: none;
+      animation: fall linear forwards;
+      z-index: 9999;
+      user-select: none;
+    }
+    @keyframes fall {
+      from { transform: translateY(-20px) rotate(0deg); opacity: 0.8; }
+      to   { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+    }
+
+    /* ----------------------------------------------------------
+       12. RESPONSIVE
+    ---------------------------------------------------------- */
+    @media (max-width: 900px) {
+      .cards-grid { grid-template-columns: 1fr; }
+      .card-vocab::after,
+      .card-kanji::after,
+      .card-grammar::after { height: 3px; }
+    }
+
+    @media (max-width: 600px) {
+      .motivational { display: none; }
+      .stats-bar    { gap: 0.6rem; }
+      .stat-pill    { padding: 0.3rem 0.65rem; font-size: 0.7rem; }
+      .brand-jp     { font-size: 1.1rem; }
+      .level-btn    { padding: 0.5rem 1.1rem; font-size: 0.8rem; }
+      .quiz-options { grid-template-columns: 1fr; }
+      .modal-box    { padding: 1.4rem; }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- ============================================================
+       STICKY HEADER: Brand + Gamification Stats
+  ============================================================ -->
+  <header class="site-header" role="banner">
+    <div class="header-inner">
+
+      <!-- Brand -->
+      <div class="brand">
+        <span class="brand-jp">日本語</span>
+        <span class="brand-en">Nihongo</span>
+      </div>
+
+      <!-- Gamification Stats -->
+      <div class="stats-bar" role="region" aria-label="Learning stats">
+        <div class="stat-pill" title="Daily Streak">
+          <span class="icon">🔥</span>
+          <span>Streak</span>
+          <span class="val streak-val" id="streakCount">5 Days</span>
+        </div>
+        <div class="stat-pill" title="Total XP">
+          <span class="icon">⭐</span>
+          <span>XP</span>
+          <span class="val xp-val" id="xpCount">1,250</span>
+        </div>
+        <div class="stat-pill" title="Today's progress">
+          <span class="icon">📚</span>
+          <span>Today</span>
+          <span class="val" id="todayCount">12 / 20</span>
+        </div>
+      </div>
+
+      <!-- Motivational Quote -->
+      <p class="motivational" id="motivationalQuote" aria-live="polite">
+        "七転び八起き — Fall seven times, rise eight."
+      </p>
+
+    </div>
+  </header>
+
+  <!-- ============================================================
+       MAIN APP WRAPPER
+  ============================================================ -->
+  <div class="app-wrapper">
+
+    <!-- JLPT Level Navigation -->
+    <nav class="level-nav-wrap" aria-label="JLPT Level Selector">
+      <div class="level-nav" role="tablist">
+        <button class="level-btn active" data-level="N5" role="tab" aria-selected="true" aria-controls="panel-N5">
+          N5
+          <span class="level-badge" aria-hidden="true"></span>
+        </button>
+        <button class="level-btn" data-level="N4" role="tab" aria-selected="false" aria-controls="panel-N4">N4</button>
+        <button class="level-btn" data-level="N3" role="tab" aria-selected="false" aria-controls="panel-N3">N3</button>
+        <button class="level-btn" data-level="N2" role="tab" aria-selected="false" aria-controls="panel-N2">N2</button>
+        <button class="level-btn" data-level="N1" role="tab" aria-selected="false" aria-controls="panel-N1">N1</button>
+      </div>
+      <p class="level-label" id="levelSubtitle">Beginner · Foundation</p>
+    </nav>
+
+    <!-- ============================================================
+         LEVEL PANELS (N5–N1)
+         Each panel contains: Vocabulary, Kanji, Grammar cards
+    ============================================================ -->
+
+    <!-- ====== N5 PANEL ====== -->
+    <section class="level-panel active" id="panel-N5" role="tabpanel" aria-labelledby="tab-N5">
+      <div class="cards-grid">
+
+        <!-- VOCAB CARD -->
+        <article class="card card-vocab">
+          <div class="card-header">
+            <span class="card-title">Vocabulary · 語彙</span>
+            <span class="card-icon">🗂️</span>
+          </div>
+          <div class="flashcard-wrap">
+            <span class="wotd-label">Quick Flashcards</span>
+            <!-- Flashcard flips on click to reveal meaning -->
+            <div class="flashcard" id="fc-N5" role="button" tabindex="0" aria-label="Flip flashcard" onclick="flipCard('N5')">
+              <div class="flashcard-inner">
+                <div class="flashcard-face flashcard-front">
+                  <span class="fc-jp" id="fc-N5-jp">食べる</span>
+                  <span class="fc-kana" id="fc-N5-kana">たべる · taberu</span>
+                  <span class="fc-hint">Tap to reveal ✦</span>
+                </div>
+                <div class="flashcard-face flashcard-back">
+                  <span class="fc-en" id="fc-N5-en">To eat</span>
+                  <span class="fc-ex" id="fc-N5-ex">朝ごはんを食べます。<br><em>I eat breakfast.</em></span>
+                </div>
+              </div>
+            </div>
+            <div class="fc-controls">
+              <button class="fc-btn wrong" onclick="nextCard('N5','wrong')">✗ Again</button>
+              <button class="fc-btn" onclick="nextCard('N5','skip')">→ Skip</button>
+              <button class="fc-btn correct" onclick="nextCard('N5','correct')">✓ Got it</button>
+            </div>
+            <div class="progress-dots" id="dots-N5" aria-label="Flashcard progress"></div>
+          </div>
+        </article>
+
+        <!-- KANJI CARD -->
+        <article class="card card-kanji">
+          <div class="card-header">
+            <span class="card-title">Kanji · 漢字</span>
+            <span class="card-icon">🖊️</span>
+          </div>
+          <div class="kanji-display">
+            <div class="kanji-char" id="kanji-N5-char" title="Hover for glow effect">日</div>
+            <div class="kanji-meta">
+              <span class="kanji-reading" id="kanji-N5-read">にち / ひ · nichi / hi</span>
+            </div>
+            <span class="kanji-meaning" id="kanji-N5-meaning">Sun · Day</span>
+            <div class="stroke-grid" id="stroke-N5" aria-label="Stroke order"></div>
+            <div class="kanji-tags">
+              <span class="tag">4 Strokes</span>
+              <span class="tag blue">Grade 1</span>
+              <span class="tag green">N5</span>
+            </div>
+            <div class="kanji-nav">
+              <button class="kanji-nav-btn" onclick="prevKanji('N5')" aria-label="Previous kanji">←</button>
+              <button class="kanji-nav-btn" onclick="nextKanji('N5')" aria-label="Next kanji">→</button>
+            </div>
+          </div>
+        </article>
+
+        <!-- GRAMMAR CARD -->
+        <article class="card card-grammar">
+          <div class="card-header">
+            <span class="card-title">Grammar · 文法</span>
+            <span class="card-icon">📖</span>
+          </div>
+          <div class="grammar-wrap" id="grammar-N5">
+            <div class="pattern-box">
+              <p class="pattern-label">Pattern</p>
+              <p class="pattern-text" id="gram-N5-pattern">
+                <span class="pattern-highlight">Noun</span> は <span class="pattern-highlight">Noun</span> です。
+              </p>
+            </div>
+            <button class="example-toggle-btn" onclick="toggleExample('N5')" id="toggle-N5" aria-expanded="false">
+              See Example Sentence <em class="arrow">▾</em>
+            </button>
+            <div class="example-body" id="example-N5">
+              <div class="example-sentence">
+                <p class="ex-jp" id="gram-N5-jp">わたしは がくせい です。</p>
+                <p class="ex-rom" id="gram-N5-rom">Watashi wa gakusei desu.</p>
+                <p class="ex-en" id="gram-N5-en">I am a student.</p>
+              </div>
+            </div>
+            <p class="grammar-tip" id="gram-N5-tip">💡 は (wa) marks the topic. です (desu) is the polite copula — equivalent to "am/is/are".</p>
+          </div>
+        </article>
+
+      </div><!-- /cards-grid -->
+
+      <!-- 1-Minute Speed Quiz Trigger -->
+      <div class="quiz-trigger-wrap">
+        <button class="quiz-trigger-btn" onclick="openQuiz('N5')" aria-haspopup="dialog">
+          ⚡ 1-Minute Speed Quiz · N5
+        </button>
+      </div>
+    </section>
+
+    <!-- ====== N4 PANEL ====== -->
+    <section class="level-panel" id="panel-N4" role="tabpanel">
+      <div class="cards-grid">
+        <article class="card card-vocab">
+          <div class="card-header"><span class="card-title">Vocabulary · 語彙</span><span class="card-icon">🗂️</span></div>
+          <div class="flashcard-wrap">
+            <span class="wotd-label">Quick Flashcards</span>
+            <div class="flashcard" id="fc-N4" role="button" tabindex="0" aria-label="Flip flashcard" onclick="flipCard('N4')">
+              <div class="flashcard-inner">
+                <div class="flashcard-face flashcard-front">
+                  <span class="fc-jp" id="fc-N4-jp">練習</span>
+                  <span class="fc-kana" id="fc-N4-kana">れんしゅう · renshuu</span>
+                  <span class="fc-hint">Tap to reveal ✦</span>
+                </div>
+                <div class="flashcard-face flashcard-back">
+                  <span class="fc-en" id="fc-N4-en">Practice</span>
+                  <span class="fc-ex" id="fc-N4-ex">毎日練習します。<br><em>I practice every day.</em></span>
+                </div>
+              </div>
+            </div>
+            <div class="fc-controls">
+              <button class="fc-btn wrong" onclick="nextCard('N4','wrong')">✗ Again</button>
+              <button class="fc-btn" onclick="nextCard('N4','skip')">→ Skip</button>
+              <button class="fc-btn correct" onclick="nextCard('N4','correct')">✓ Got it</button>
+            </div>
+            <div class="progress-dots" id="dots-N4"></div>
+          </div>
+        </article>
+        <article class="card card-kanji">
+          <div class="card-header"><span class="card-title">Kanji · 漢字</span><span class="card-icon">🖊️</span></div>
+          <div class="kanji-display">
+            <div class="kanji-char" id="kanji-N4-char">急</div>
+            <div class="kanji-meta"><span class="kanji-reading" id="kanji-N4-read">きゅう · kyuu</span></div>
+            <span class="kanji-meaning" id="kanji-N4-meaning">Sudden · Urgent</span>
+            <div class="stroke-grid" id="stroke-N4"></div>
+            <div class="kanji-tags"><span class="tag">9 Strokes</span><span class="tag blue">Grade 3</span><span class="tag green">N4</span></div>
+            <div class="kanji-nav">
+              <button class="kanji-nav-btn" onclick="prevKanji('N4')">←</button>
+              <button class="kanji-nav-btn" onclick="nextKanji('N4')">→</button>
+            </div>
+          </div>
+        </article>
+        <article class="card card-grammar">
+          <div class="card-header"><span class="card-title">Grammar · 文法</span><span class="card-icon">📖</span></div>
+          <div class="grammar-wrap" id="grammar-N4">
+            <div class="pattern-box">
+              <p class="pattern-label">Pattern</p>
+              <p class="pattern-text" id="gram-N4-pattern"><span class="pattern-highlight">Verb (て-form)</span> + から、～</p>
+            </div>
+            <button class="example-toggle-btn" onclick="toggleExample('N4')" id="toggle-N4" aria-expanded="false">
+              See Example Sentence <em class="arrow">▾</em>
+            </button>
+            <div class="example-body" id="example-N4">
+              <div class="example-sentence">
+                <p class="ex-jp" id="gram-N4-jp">食べてから、勉強します。</p>
+                <p class="ex-rom" id="gram-N4-rom">Tabete kara, benkyou shimasu.</p>
+                <p class="ex-en" id="gram-N4-en">After eating, I will study.</p>
+              </div>
+            </div>
+            <p class="grammar-tip" id="gram-N4-tip">💡 〜てから means "after doing ~". It sequences two actions, with the first completing before the second starts.</p>
+          </div>
+        </article>
+      </div>
+      <div class="quiz-trigger-wrap">
+        <button class="quiz-trigger-btn" onclick="openQuiz('N4')">⚡ 1-Minute Speed Quiz · N4</button>
+      </div>
+    </section>
+
+    <!-- ====== N3 PANEL ====== -->
+    <section class="level-panel" id="panel-N3" role="tabpanel">
+      <div class="cards-grid">
+        <article class="card card-vocab">
+          <div class="card-header"><span class="card-title">Vocabulary · 語彙</span><span class="card-icon">🗂️</span></div>
+          <div class="flashcard-wrap">
+            <span class="wotd-label">Quick Flashcards</span>
+            <div class="flashcard" id="fc-N3" role="button" tabindex="0" onclick="flipCard('N3')">
+              <div class="flashcard-inner">
+                <div class="flashcard-face flashcard-front">
+                  <span class="fc-jp" id="fc-N3-jp">経験</span>
+                  <span class="fc-kana" id="fc-N3-kana">けいけん · keiken</span>
+                  <span class="fc-hint">Tap to reveal ✦</span>
+                </div>
+                <div class="flashcard-face flashcard-back">
+                  <span class="fc-en" id="fc-N3-en">Experience</span>
+                  <span class="fc-ex" id="fc-N3-ex">海外の経験があります。<br><em>I have overseas experience.</em></span>
+                </div>
+              </div>
+            </div>
+            <div class="fc-controls">
+              <button class="fc-btn wrong" onclick="nextCard('N3','wrong')">✗ Again</button>
+              <button class="fc-btn" onclick="nextCard('N3','skip')">→ Skip</button>
+              <button class="fc-btn correct" onclick="nextCard('N3','correct')">✓ Got it</button>
+            </div>
+            <div class="progress-dots" id="dots-N3"></div>
+          </div>
+        </article>
+        <article class="card card-kanji">
+          <div class="card-header"><span class="card-title">Kanji · 漢字</span><span class="card-icon">🖊️</span></div>
+          <div class="kanji-display">
+            <div class="kanji-char" id="kanji-N3-char">複</div>
+            <div class="kanji-meta"><span class="kanji-reading" id="kanji-N3-read">ふく · fuku</span></div>
+            <span class="kanji-meaning" id="kanji-N3-meaning">Duplicate · Complex</span>
+            <div class="stroke-grid" id="stroke-N3"></div>
+            <div class="kanji-tags"><span class="tag">14 Strokes</span><span class="tag blue">Grade 5</span><span class="tag green">N3</span></div>
+            <div class="kanji-nav">
+              <button class="kanji-nav-btn" onclick="prevKanji('N3')">←</button>
+              <button class="kanji-nav-btn" onclick="nextKanji('N3')">→</button>
+            </div>
+          </div>
+        </article>
+        <article class="card card-grammar">
+          <div class="card-header"><span class="card-title">Grammar · 文法</span><span class="card-icon">📖</span></div>
+          <div class="grammar-wrap">
+            <div class="pattern-box">
+              <p class="pattern-label">Pattern</p>
+              <p class="pattern-text"><span class="pattern-highlight">～ばかりでなく</span>、～も</p>
+            </div>
+            <button class="example-toggle-btn" onclick="toggleExample('N3')" id="toggle-N3" aria-expanded="false">
+              See Example Sentence <em class="arrow">▾</em>
+            </button>
+            <div class="example-body" id="example-N3">
+              <div class="example-sentence">
+                <p class="ex-jp">彼は英語ばかりでなく、日本語も話せます。</p>
+                <p class="ex-rom">Kare wa eigo bakari de naku, nihongo mo hanasemasu.</p>
+                <p class="ex-en">Not only does he speak English, but also Japanese.</p>
+              </div>
+            </div>
+            <p class="grammar-tip">💡 〜ばかりでなく〜も is similar to "not only A but also B". Stronger than だけでなく and more formal.</p>
+          </div>
+        </article>
+      </div>
+      <div class="quiz-trigger-wrap">
+        <button class="quiz-trigger-btn" onclick="openQuiz('N3')">⚡ 1-Minute Speed Quiz · N3</button>
+      </div>
+    </section>
+
+    <!-- ====== N2 PANEL ====== -->
+    <section class="level-panel" id="panel-N2" role="tabpanel">
+      <div class="cards-grid">
+        <article class="card card-vocab">
+          <div class="card-header"><span class="card-title">Vocabulary · 語彙</span><span class="card-icon">🗂️</span></div>
+          <div class="flashcard-wrap">
+            <span class="wotd-label">Quick Flashcards</span>
+            <div class="flashcard" id="fc-N2" role="button" tabindex="0" onclick="flipCard('N2')">
+              <div class="flashcard-inner">
+                <div class="flashcard-face flashcard-front">
+                  <span class="fc-jp" id="fc-N2-jp">曖昧</span>
+                  <span class="fc-kana" id="fc-N2-kana">あいまい · aimai</span>
+                  <span class="fc-hint">Tap to reveal ✦</span>
+                </div>
+                <div class="flashcard-face flashcard-back">
+                  <span class="fc-en" id="fc-N2-en">Vague · Ambiguous</span>
+                  <span class="fc-ex" id="fc-N2-ex">曖昧な返事をしないでください。<br><em>Please don't give a vague reply.</em></span>
+                </div>
+              </div>
+            </div>
+            <div class="fc-controls">
+              <button class="fc-btn wrong" onclick="nextCard('N2','wrong')">✗ Again</button>
+              <button class="fc-btn" onclick="nextCard('N2','skip')">→ Skip</button>
+              <button class="fc-btn correct" onclick="nextCard('N2','correct')">✓ Got it</button>
+            </div>
+            <div class="progress-dots" id="dots-N2"></div>
+          </div>
+        </article>
+        <article class="card card-kanji">
+          <div class="card-header"><span class="card-title">Kanji · 漢字</span><span class="card-icon">🖊️</span></div>
+          <div class="kanji-display">
+            <div class="kanji-char" id="kanji-N2-char">概</div>
+            <div class="kanji-meta"><span class="kanji-reading" id="kanji-N2-read">がい · gai</span></div>
+            <span class="kanji-meaning" id="kanji-N2-meaning">Outline · Generally</span>
+            <div class="stroke-grid" id="stroke-N2"></div>
+            <div class="kanji-tags"><span class="tag">14 Strokes</span><span class="tag blue">Grade 6</span><span class="tag green">N2</span></div>
+            <div class="kanji-nav">
+              <button class="kanji-nav-btn" onclick="prevKanji('N2')">←</button>
+              <button class="kanji-nav-btn" onclick="nextKanji('N2')">→</button>
+            </div>
+          </div>
+        </article>
+        <article class="card card-grammar">
+          <div class="card-header"><span class="card-title">Grammar · 文法</span><span class="card-icon">📖</span></div>
+          <div class="grammar-wrap">
+            <div class="pattern-box">
+              <p class="pattern-label">Pattern</p>
+              <p class="pattern-text"><span class="pattern-highlight">～に反して</span></p>
+            </div>
+            <button class="example-toggle-btn" onclick="toggleExample('N2')" id="toggle-N2" aria-expanded="false">
+              See Example Sentence <em class="arrow">▾</em>
+            </button>
+            <div class="example-body" id="example-N2">
+              <div class="example-sentence">
+                <p class="ex-jp">予想に反して、試験は簡単だった。</p>
+                <p class="ex-rom">Yosou ni han shite, shiken wa kantan datta.</p>
+                <p class="ex-en">Contrary to expectations, the exam was easy.</p>
+              </div>
+            </div>
+            <p class="grammar-tip">💡 〜に反して means "contrary to / against ~". Commonly follows nouns like 予想 (expectation), 規則 (rules), 意志 (will).</p>
+          </div>
+        </article>
+      </div>
+      <div class="quiz-trigger-wrap">
+        <button class="quiz-trigger-btn" onclick="openQuiz('N2')">⚡ 1-Minute Speed Quiz · N2</button>
+      </div>
+    </section>
+
+    <!-- ====== N1 PANEL ====== -->
+    <section class="level-panel" id="panel-N1" role="tabpanel">
+      <div class="cards-grid">
+        <article class="card card-vocab">
+          <div class="card-header"><span class="card-title">Vocabulary · 語彙</span><span class="card-icon">🗂️</span></div>
+          <div class="flashcard-wrap">
+            <span class="wotd-label">Quick Flashcards</span>
+            <div class="flashcard" id="fc-N1" role="button" tabindex="0" onclick="flipCard('N1')">
+              <div class="flashcard-inner">
+                <div class="flashcard-face flashcard-front">
+                  <span class="fc-jp" id="fc-N1-jp">忖度</span>
+                  <span class="fc-kana" id="fc-N1-kana">そんたく · sontaku</span>
+                  <span class="fc-hint">Tap to reveal ✦</span>
+                </div>
+                <div class="flashcard-face flashcard-back">
+                  <span class="fc-en" id="fc-N1-en">Reading the air / Inferring</span>
+                  <span class="fc-ex" id="fc-N1-ex">上司の意向を忖度する。<br><em>To infer the boss's intentions.</em></span>
+                </div>
+              </div>
+            </div>
+            <div class="fc-controls">
+              <button class="fc-btn wrong" onclick="nextCard('N1','wrong')">✗ Again</button>
+              <button class="fc-btn" onclick="nextCard('N1','skip')">→ Skip</button>
+              <button class="fc-btn correct" onclick="nextCard('N1','correct')">✓ Got it</button>
+            </div>
+            <div class="progress-dots" id="dots-N1"></div>
+          </div>
+        </article>
+        <article class="card card-kanji">
+          <div class="card-header"><span class="card-title">Kanji · 漢字</span><span class="card-icon">🖊️</span></div>
+          <div class="kanji-display">
+            <div class="kanji-char" id="kanji-N1-char">憂</div>
+            <div class="kanji-meta"><span class="kanji-reading" id="kanji-N1-read">ゆう / うれ · yuu / ure</span></div>
+            <span class="kanji-meaning" id="kanji-N1-meaning">Grief · Melancholy</span>
+            <div class="stroke-grid" id="stroke-N1"></div>
+            <div class="kanji-tags"><span class="tag">15 Strokes</span><span class="tag blue">Jinmei</span><span class="tag green">N1</span></div>
+            <div class="kanji-nav">
+              <button class="kanji-nav-btn" onclick="prevKanji('N1')">←</button>
+              <button class="kanji-nav-btn" onclick="nextKanji('N1')">→</button>
+            </div>
+          </div>
+        </article>
+        <article class="card card-grammar">
+          <div class="card-header"><span class="card-title">Grammar · 文法</span><span class="card-icon">📖</span></div>
+          <div class="grammar-wrap">
+            <div class="pattern-box">
+              <p class="pattern-label">Pattern</p>
+              <p class="pattern-text"><span class="pattern-highlight">～をもって</span></p>
+            </div>
+            <button class="example-toggle-btn" onclick="toggleExample('N1')" id="toggle-N1" aria-expanded="false">
+              See Example Sentence <em class="arrow">▾</em>
+            </button>
+            <div class="example-body" id="example-N1">
+              <div class="example-sentence">
+                <p class="ex-jp">本日をもって、閉店させていただきます。</p>
+                <p class="ex-rom">Honjitsu wo motte, heiten sasete itadakimasu.</p>
+                <p class="ex-en">We will be closing our store as of today.</p>
+              </div>
+            </div>
+            <p class="grammar-tip">💡 〜をもって is a formal expression meaning "with / as of / by means of". Common in official announcements and formal writing.</p>
+          </div>
+        </article>
+      </div>
+      <div class="quiz-trigger-wrap">
+        <button class="quiz-trigger-btn" onclick="openQuiz('N1')">⚡ 1-Minute Speed Quiz · N1</button>
+      </div>
+    </section>
+
+  </div><!-- /app-wrapper -->
+
+  <!-- ============================================================
+       QUIZ MODAL
+  ============================================================ -->
+  <div class="modal-overlay" id="quizModal" role="dialog" aria-modal="true" aria-labelledby="quizTitle">
+    <div class="modal-box">
+      <button class="modal-close" onclick="closeQuiz()" aria-label="Close quiz">✕</button>
+
+      <!-- Quiz Active Screen -->
+      <div id="quizActive">
+        <div class="modal-header">
+          <span id="quizTitle" class="modal-title">⚡ Speed Quiz</span>
+          <span class="modal-timer" id="quizTimer">60</span>
+        </div>
+        <div class="progress-bar-wrap">
+          <div class="progress-bar-fill" id="timerBar" style="width:100%"></div>
+        </div>
+        <p class="quiz-q-num" id="quizQNum">Question 1 of 5</p>
+        <div class="quiz-question" id="quizQuestion"></div>
+        <div class="quiz-options" id="quizOptions"></div>
+        <p class="quiz-feedback" id="quizFeedback"></p>
+      </div>
+
+      <!-- Score Screen (hidden until quiz ends) -->
+      <div id="quizScore" style="display:none;">
+        <div class="quiz-score-screen">
+          <div class="score-jp" id="scoreJP">合格</div>
+          <p class="score-text" id="scoreText">Score: 4 / 5</p>
+          <p class="score-sub" id="scoreSub">Excellent! Keep it up!</p>
+          <p class="score-xp" id="scoreXP">+50 XP earned!</p>
+          <button class="score-retry" onclick="retryQuiz()">🔁 Try Again</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ============================================================
+       JAVASCRIPT ARCHITECTURE
+       Sections:
+         A. Data Store (vocab, kanji, grammar, quizzes per level)
+         B. Level Switcher
+         C. Flashcard Logic
+         D. Kanji Navigator
+         E. Grammar Example Toggle
+         F. Quiz Engine (timer, scoring, XP)
+         G. Motivational Quotes Rotator
+         H. Utility: Sakura Petal Effect
+         I. Init
+  ============================================================ -->
+  <script>
+    'use strict';
+
+    /* --------------------------------------------------------
+       A. DATA STORE
+    -------------------------------------------------------- */
+    const DATA = {
+      N5: {
+        label: 'Beginner · Foundation',
+        vocab: [
+          { jp:'食べる', kana:'たべる · taberu', en:'To eat', ex:'朝ごはんを食べます。|I eat breakfast.' },
+          { jp:'飲む',   kana:'のむ · nomu',    en:'To drink', ex:'水を飲みます。|I drink water.' },
+          { jp:'見る',   kana:'みる · miru',    en:'To see/watch', ex:'映画を見ます。|I watch a movie.' },
+          { jp:'大きい', kana:'おおきい · ookii', en:'Big / Large', ex:'大きい犬がいます。|There is a big dog.' },
+          { jp:'学校',   kana:'がっこう · gakkoo', en:'School', ex:'学校に行きます。|I go to school.' },
+        ],
+        kanji: [
+          { char:'日', read:'にち / ひ · nichi / hi', meaning:'Sun · Day', strokes:4 },
+          { char:'山', read:'さん / やま · san / yama', meaning:'Mountain', strokes:3 },
+          { char:'水', read:'すい / みず · sui / mizu', meaning:'Water', strokes:4 },
+          { char:'火', read:'か / ひ · ka / hi', meaning:'Fire', strokes:4 },
+        ],
+        quiz: [
+          { q:'What does 食べる mean?', jp:'食べる', opts:['To drink','To eat','To sleep','To run'], ans:1 },
+          { q:'Which kanji means "mountain"?', jp:'', opts:['川','山','木','火'], ans:1 },
+          { q:'How do you say "school" in Japanese?', jp:'', opts:['会社','図書館','学校','病院'], ans:2 },
+          { q:'Complete: わたしは＿＿です。', jp:'', opts:['に','を','は','が'], ans:2 },
+          { q:'What does 大きい mean?', jp:'大きい', opts:['Small','Fast','Big','Old'], ans:2 },
+        ]
+      },
+      N4: {
+        label: 'Elementary · Building',
+        vocab: [
+          { jp:'練習', kana:'れんしゅう · renshuu', en:'Practice', ex:'毎日練習します。|I practice every day.' },
+          { jp:'準備', kana:'じゅんび · junbi', en:'Preparation', ex:'準備ができています。|I am ready.' },
+          { jp:'経済', kana:'けいざい · keizai', en:'Economy', ex:'経済が成長している。|The economy is growing.' },
+          { jp:'趣味', kana:'しゅみ · shumi', en:'Hobby', ex:'趣味は読書です。|My hobby is reading.' },
+          { jp:'連絡', kana:'れんらく · renraku', en:'Contact / Communication', ex:'後で連絡します。|I\'ll contact you later.' },
+        ],
+        kanji: [
+          { char:'急', read:'きゅう · kyuu', meaning:'Sudden · Urgent', strokes:9 },
+          { char:'病', read:'びょう / やまい · byou', meaning:'Illness', strokes:10 },
+          { char:'旅', read:'りょ / たび · ryo / tabi', meaning:'Travel · Journey', strokes:10 },
+          { char:'空', read:'くう / そら · kuu / sora', meaning:'Sky · Empty', strokes:8 },
+        ],
+        quiz: [
+          { q:'What does 練習 mean?', jp:'練習', opts:['Study','Practice','Work','Rest'], ans:1 },
+          { q:'～てから means?', jp:'', opts:['While doing','Before doing','After doing','Without doing'], ans:2 },
+          { q:'What does 趣味 mean?', jp:'趣味', opts:['Interest','Money','Hobby','Food'], ans:2 },
+          { q:'Which means "illness"?', jp:'', opts:['旅','急','空','病'], ans:3 },
+          { q:'準備 means?', jp:'準備', opts:['Research','Preparation','Exercise','Schedule'], ans:1 },
+        ]
+      },
+      N3: {
+        label: 'Intermediate · Expanding',
+        vocab: [
+          { jp:'経験', kana:'けいけん · keiken', en:'Experience', ex:'海外の経験があります。|I have overseas experience.' },
+          { jp:'影響', kana:'えいきょう · eikyou', en:'Influence / Impact', ex:'環境に影響を与える。|To impact the environment.' },
+          { jp:'状況', kana:'じょうきょう · joukyou', en:'Situation / Circumstances', ex:'状況を説明します。|I\'ll explain the situation.' },
+          { jp:'原因', kana:'げんいん · genin', en:'Cause / Reason', ex:'原因を調べます。|I\'ll investigate the cause.' },
+          { jp:'解決', kana:'かいけつ · kaiketsu', en:'Solution / Resolution', ex:'問題を解決しました。|I resolved the problem.' },
+        ],
+        kanji: [
+          { char:'複', read:'ふく · fuku', meaning:'Duplicate · Complex', strokes:14 },
+          { char:'適', read:'てき · teki', meaning:'Suitable · Fit', strokes:14 },
+          { char:'断', read:'だん / た · dan / ta', meaning:'Sever · Refuse', strokes:11 },
+          { char:'責', read:'せき / せ · seki', meaning:'Responsibility', strokes:11 },
+        ],
+        quiz: [
+          { q:'What does 影響 mean?', jp:'影響', opts:['Education','Influence','Preparation','Decision'], ans:1 },
+          { q:'〜ばかりでなく means?', jp:'', opts:['Even though','Not only','Because of','In spite of'], ans:1 },
+          { q:'原因 translates to?', jp:'原因', opts:['Result','Cause','Effect','Solution'], ans:1 },
+          { q:'Which means "suitable"?', jp:'', opts:['断','複','適','責'], ans:2 },
+          { q:'解決 means?', jp:'解決', opts:['Conflict','Progress','Resolution','Agreement'], ans:2 },
+        ]
+      },
+      N2: {
+        label: 'Upper Intermediate',
+        vocab: [
+          { jp:'曖昧', kana:'あいまい · aimai', en:'Vague · Ambiguous', ex:'曖昧な返事をしないでください。|Please don\'t give a vague reply.' },
+          { jp:'妥当', kana:'だとう · datou', en:'Appropriate · Valid', ex:'妥当な判断です。|It is a valid judgment.' },
+          { jp:'顕著', kana:'けんちょ · kencho', en:'Remarkable · Striking', ex:'顕著な効果があります。|There is a remarkable effect.' },
+          { jp:'懸念', kana:'けねん · kenen', en:'Concern · Apprehension', ex:'安全面に懸念があります。|There are safety concerns.' },
+          { jp:'逆説', kana:'ぎゃくせつ · gyakusetsu', en:'Paradox', ex:'人生の逆説を感じる。|I feel the paradox of life.' },
+        ],
+        kanji: [
+          { char:'概', read:'がい · gai', meaning:'Outline · Generally', strokes:14 },
+          { char:'携', read:'けい / たずさ · kei', meaning:'Carry · Portable', strokes:13 },
+          { char:'膨', read:'ぼう / ふく · bou', meaning:'Swell · Expand', strokes:16 },
+          { char:'硬', read:'こう / かた · kou', meaning:'Hard · Stiff', strokes:12 },
+        ],
+        quiz: [
+          { q:'曖昧 means?', jp:'曖昧', opts:['Certain','Clear','Vague','Specific'], ans:2 },
+          { q:'〜に反して means?', jp:'', opts:['According to','Contrary to','In addition to','Due to'], ans:1 },
+          { q:'顕著 means?', jp:'顕著', opts:['Hidden','Subtle','Remarkable','Ordinary'], ans:2 },
+          { q:'Which means "outline / generally"?', jp:'', opts:['携','硬','膨','概'], ans:3 },
+          { q:'懸念 means?', jp:'懸念', opts:['Hope','Concern','Confidence','Satisfaction'], ans:1 },
+        ]
+      },
+      N1: {
+        label: 'Advanced · Mastery',
+        vocab: [
+          { jp:'忖度', kana:'そんたく · sontaku', en:'Reading the air / Inferring', ex:'上司の意向を忖度する。|To infer the boss\'s intentions.' },
+          { jp:'逡巡', kana:'しゅんじゅん · shunjun', en:'Hesitation · Wavering', ex:'逡巡せずに決断した。|I decided without hesitation.' },
+          { jp:'蔑視', kana:'べっし · besshi', en:'Contempt · Looking down on', ex:'蔑視する態度をとる。|To adopt a contemptuous attitude.' },
+          { jp:'邁進', kana:'まいしん · maishin', en:'Pushing forward · Striving', ex:'目標に向かって邁進する。|To push forward toward the goal.' },
+          { jp:'慟哭', kana:'どうこく · doukoku', en:'Wailing / Anguished crying', ex:'慟哭の声が聞こえた。|A wailing voice was heard.' },
+        ],
+        kanji: [
+          { char:'憂', read:'ゆう / うれ · yuu / ure', meaning:'Grief · Melancholy', strokes:15 },
+          { char:'魁', read:'かい / さきがけ · kai', meaning:'Leader · Pioneer', strokes:14 },
+          { char:'叡', read:'えい · ei', meaning:'Wisdom · Intelligence', strokes:16 },
+          { char:'諦', read:'たい / てい / あきら · tai', meaning:'Abandon · Resignation', strokes:16 },
+        ],
+        quiz: [
+          { q:'忖度 describes?', jp:'忖度', opts:['Criticism','Inferred intent','Strict rules','Open debate'], ans:1 },
+          { q:'〜をもって is used in?', jp:'', opts:['Casual speech','Formal announcements','Questions only','Negative sentences'], ans:1 },
+          { q:'邁進 means?', jp:'邁進', opts:['Retreat','Hesitate','Push forward','Surrender'], ans:2 },
+          { q:'Which kanji means "wisdom"?', jp:'', opts:['魁','憂','叡','諦'], ans:2 },
+          { q:'逡巡 means?', jp:'逡巡', opts:['Determination','Courage','Hesitation','Celebration'], ans:2 },
+        ]
+      }
+    };
+
+    /* Level subtitle labels */
+    const LEVEL_LABELS = {
+      N5: 'Beginner · Foundation',
+      N4: 'Elementary · Building',
+      N3: 'Intermediate · Expanding',
+      N2: 'Upper Intermediate',
+      N1: 'Advanced · Mastery'
+    };
+
+    /* Motivational quotes */
+    const QUOTES = [
+      '"七転び八起き — Fall seven, rise eight."',
+      '"継続は力なり — Persistence is power."',
+      '"千里の道も一歩から — A thousand miles start with one step."',
+      '"花より団子 — Substance over beauty. Learn the core!"',
+      '"急がば回れ — More haste, less speed."',
+      '"井の中の蛙、大海を知らず — Keep learning beyond your comfort zone."',
+    ];
+
+    /* --------------------------------------------------------
+       B. STATE: per-level flashcard & kanji index
+    -------------------------------------------------------- */
+    const state = {
+      N5: { cardIdx:0, kanjiIdx:0 },
+      N4: { cardIdx:0, kanjiIdx:0 },
+      N3: { cardIdx:0, kanjiIdx:0 },
+      N2: { cardIdx:0, kanjiIdx:0 },
+      N1: { cardIdx:0, kanjiIdx:0 },
+    };
+
+    /* --------------------------------------------------------
+       C. LEVEL SWITCHER
+    -------------------------------------------------------- */
+    const levelBtns = document.querySelectorAll('.level-btn');
+    const levelPanels = document.querySelectorAll('.level-panel');
+    const levelSubtitle = document.getElementById('levelSubtitle');
+
+    levelBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const lvl = btn.dataset.level;
+
+        // Update buttons
+        levelBtns.forEach(b => {
+          b.classList.remove('active');
+          b.setAttribute('aria-selected', 'false');
+        });
+        btn.classList.add('active');
+        btn.setAttribute('aria-selected', 'true');
+
+        // Update panels
+        levelPanels.forEach(p => p.classList.remove('active'));
+        document.getElementById(`panel-${lvl}`).classList.add('active');
+
+        // Update subtitle
+        levelSubtitle.textContent = LEVEL_LABELS[lvl];
+
+        // Scatter sakura petals on level switch
+        spawnPetals(3);
+      });
+    });
+
+    /* --------------------------------------------------------
+       D. FLASHCARD LOGIC
+    -------------------------------------------------------- */
+    function renderCard(lvl) {
+      const idx = state[lvl].cardIdx;
+      const cards = DATA[lvl].vocab;
+      const card = cards[idx % cards.length];
+      const fc = document.getElementById(`fc-${lvl}`);
+
+      // Reset flip
+      fc.classList.remove('flipped');
+
+      // Update content
+      document.getElementById(`fc-${lvl}-jp`).textContent   = card.jp;
+      document.getElementById(`fc-${lvl}-kana`).textContent = card.kana;
+      document.getElementById(`fc-${lvl}-en`).textContent   = card.en;
+      const [exJp, exEn] = card.ex.split('|');
+      document.getElementById(`fc-${lvl}-ex`).innerHTML = `${exJp}<br><em>${exEn}</em>`;
+
+      // Render progress dots
+      renderDots(lvl);
+    }
+
+    function flipCard(lvl) {
+      document.getElementById(`fc-${lvl}`).classList.toggle('flipped');
+    }
+
+    function nextCard(lvl, result) {
+      // In a real app, 'wrong' would re-queue; here we simply advance
+      state[lvl].cardIdx = (state[lvl].cardIdx + 1) % DATA[lvl].vocab.length;
+      renderCard(lvl);
+    }
+
+    function renderDots(lvl) {
+      const wrap = document.getElementById(`dots-${lvl}`);
+      const total = DATA[lvl].vocab.length;
+      const current = state[lvl].cardIdx % total;
+      wrap.innerHTML = '';
+      for (let i = 0; i < total; i++) {
+        const d = document.createElement('span');
+        d.className = 'dot' + (i < current ? ' done' : i === current ? ' active' : '');
+        wrap.appendChild(d);
+      }
+    }
+
+    // Keyboard support for flashcards
+    document.querySelectorAll('.flashcard').forEach(fc => {
+      fc.addEventListener('keydown', e => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          fc.click();
+        }
+      });
+    });
+
+    /* --------------------------------------------------------
+       E. KANJI NAVIGATOR
+    -------------------------------------------------------- */
+    function renderKanji(lvl) {
+      const idx = state[lvl].kanjiIdx;
+      const kanji = DATA[lvl].kanji[idx];
+      document.getElementById(`kanji-${lvl}-char`).textContent = kanji.char;
+      document.getElementById(`kanji-${lvl}-read`).textContent = kanji.read;
+      document.getElementById(`kanji-${lvl}-meaning`).textContent = kanji.meaning;
+      renderStrokes(lvl, kanji.char, kanji.strokes);
+    }
+
+    function renderStrokes(lvl, char, strokeCount) {
+      const grid = document.getElementById(`stroke-${lvl}`);
+      grid.innerHTML = '';
+      // Simulate stroke order steps (stylistic representation)
+      for (let i = 1; i <= strokeCount; i++) {
+        const step = document.createElement('div');
+        step.className = 'stroke-step';
+        step.title = `Stroke ${i}`;
+        // Show partial character at each step (opacity builds)
+        step.innerHTML = `<span style="opacity:${(i/strokeCount).toFixed(2)}">${char}</span><span class="stroke-num">${i}</span>`;
+        step.style.cursor = 'pointer';
+        step.setAttribute('tabindex','0');
+        grid.appendChild(step);
+      }
+    }
+
+    function nextKanji(lvl) {
+      state[lvl].kanjiIdx = (state[lvl].kanjiIdx + 1) % DATA[lvl].kanji.length;
+      renderKanji(lvl);
+    }
+
+    function prevKanji(lvl) {
+      const len = DATA[lvl].kanji.length;
+      state[lvl].kanjiIdx = (state[lvl].kanjiIdx - 1 + len) % len;
+      renderKanji(lvl);
+    }
+
+    /* --------------------------------------------------------
+       F. GRAMMAR EXAMPLE TOGGLE
+    -------------------------------------------------------- */
+    function toggleExample(lvl) {
+      const body   = document.getElementById(`example-${lvl}`);
+      const toggle = document.getElementById(`toggle-${lvl}`);
+      const isOpen = body.classList.contains('open');
+      body.classList.toggle('open', !isOpen);
+      toggle.classList.toggle('open', !isOpen);
+      toggle.setAttribute('aria-expanded', String(!isOpen));
+    }
+
+    /* --------------------------------------------------------
+       G. QUIZ ENGINE
+    -------------------------------------------------------- */
+    let quizState = {
+      level: 'N5',
+      questions: [],
+      current: 0,
+      score: 0,
+      answered: false,
+      timer: 60,
+      timerInterval: null
+    };
+
+    function openQuiz(lvl) {
+      quizState.level = lvl;
+      quizState.questions = [...DATA[lvl].quiz].sort(() => Math.random() - 0.5);
+      quizState.current = 0;
+      quizState.score = 0;
+      quizState.timer = 60;
+
+      document.getElementById('quizActive').style.display = 'block';
+      document.getElementById('quizScore').style.display  = 'none';
+      document.getElementById('quizTitle').textContent = `⚡ Speed Quiz · ${lvl}`;
+
+      document.getElementById('quizModal').classList.add('open');
+      document.body.style.overflow = 'hidden';
+
+      renderQuizQuestion();
+      startQuizTimer();
+    }
+
+    function closeQuiz() {
+      clearInterval(quizState.timerInterval);
+      document.getElementById('quizModal').classList.remove('open');
+      document.body.style.overflow = '';
+    }
+
+    // Close on overlay click
+    document.getElementById('quizModal').addEventListener('click', e => {
+      if (e.target === document.getElementById('quizModal')) closeQuiz();
+    });
+
+    function renderQuizQuestion() {
+      const q = quizState.questions[quizState.current];
+      const total = quizState.questions.length;
+
+      document.getElementById('quizQNum').textContent = `Question ${quizState.current + 1} of ${total}`;
+      document.getElementById('quizFeedback').textContent = '';
+      document.getElementById('quizFeedback').className = 'quiz-feedback';
+
+      const qEl = document.getElementById('quizQuestion');
+      qEl.innerHTML = q.jp
+        ? `<span class="quiz-jp">${q.jp}</span>${q.q}`
+        : q.q;
+
+      const optsEl = document.getElementById('quizOptions');
+      optsEl.innerHTML = '';
+      q.opts.forEach((opt, i) => {
+        const btn = document.createElement('button');
+        btn.className = 'quiz-opt';
+        btn.textContent = opt;
+        btn.onclick = () => selectAnswer(i);
+        optsEl.appendChild(btn);
+      });
+
+      quizState.answered = false;
+    }
+
+    function selectAnswer(idx) {
+      if (quizState.answered) return;
+      quizState.answered = true;
+
+      const q = quizState.questions[quizState.current];
+      const opts = document.querySelectorAll('.quiz-opt');
+      const feedback = document.getElementById('quizFeedback');
+
+      opts.forEach(o => o.disabled = true);
+
+      if (idx === q.ans) {
+        opts[idx].classList.add('correct');
+        feedback.textContent = '✓ Correct! 素晴らしい！';
+        feedback.className = 'quiz-feedback ok';
+        quizState.score++;
+      } else {
+        opts[idx].classList.add('wrong');
+        opts[q.ans].classList.add('correct');
+        feedback.textContent = `✗ Correct: ${q.opts[q.ans]}`;
+        feedback.className = 'quiz-feedback bad';
+      }
+
+      setTimeout(() => {
+        quizState.current++;
+        if (quizState.current < quizState.questions.length) {
+          renderQuizQuestion();
+        } else {
+          endQuiz();
+        }
+      }, 1100);
+    }
+
+    function startQuizTimer() {
+      clearInterval(quizState.timerInterval);
+      const timerEl = document.getElementById('quizTimer');
+      const barEl   = document.getElementById('timerBar');
+      const total = 60;
+
+      timerEl.className = 'modal-timer';
+      timerEl.textContent = total;
+      barEl.style.width = '100%';
+
+      quizState.timerInterval = setInterval(() => {
+        quizState.timer--;
+        timerEl.textContent = quizState.timer;
+        barEl.style.width = `${(quizState.timer / total) * 100}%`;
+
+        if (quizState.timer <= 10) timerEl.className = 'modal-timer warn';
+        if (quizState.timer <= 0) endQuiz();
+      }, 1000);
+    }
+
+    function endQuiz() {
+      clearInterval(quizState.timerInterval);
+      const total = quizState.questions.length;
+      const score = quizState.score;
+      const xp = score * 10 + (score === total ? 20 : 0);
+
+      document.getElementById('quizActive').style.display = 'none';
+      document.getElementById('quizScore').style.display  = 'block';
+
+      const pct = score / total;
+      document.getElementById('scoreJP').textContent  = pct >= 0.8 ? '合格' : pct >= 0.5 ? '頑張れ' : '再挑戦';
+      document.getElementById('scoreText').textContent = `Score: ${score} / ${total}`;
+      document.getElementById('scoreSub').textContent  =
+        pct >= 0.8 ? 'Excellent! You\'re crushing it!' :
+        pct >= 0.5 ? 'Good effort — keep practicing!' :
+        'Don\'t give up — 七転び八起き!';
+      document.getElementById('scoreXP').textContent  = `+${xp} XP earned!`;
+
+      // Update XP display
+      const current = parseInt(document.getElementById('xpCount').textContent.replace(/,/g,''));
+      const newXP = current + xp;
+      document.getElementById('xpCount').textContent = newXP.toLocaleString();
+
+      spawnPetals(pct >= 0.8 ? 8 : 3);
+    }
+
+    function retryQuiz() {
+      openQuiz(quizState.level);
+    }
+
+    /* --------------------------------------------------------
+       H. MOTIVATIONAL QUOTES ROTATOR
+    -------------------------------------------------------- */
+    let quoteIdx = 0;
+    function rotateQuote() {
+      quoteIdx = (quoteIdx + 1) % QUOTES.length;
+      const el = document.getElementById('motivationalQuote');
+      el.style.opacity = '0';
+      setTimeout(() => {
+        el.textContent = QUOTES[quoteIdx];
+        el.style.opacity = '1';
+        el.style.transition = 'opacity 0.8s';
+      }, 400);
+    }
+    setInterval(rotateQuote, 8000);
+
+    /* --------------------------------------------------------
+       I. UTILITY: SAKURA PETALS 🌸
+    -------------------------------------------------------- */
+    function spawnPetals(count) {
+      const petals = ['🌸','🌺','✿','❀'];
+      for (let i = 0; i < count; i++) {
+        setTimeout(() => {
+          const p = document.createElement('span');
+          p.className = 'petal-deco';
+          p.textContent = petals[Math.floor(Math.random() * petals.length)];
+          p.style.left = `${Math.random() * 100}vw`;
+          p.style.animationDuration = `${2 + Math.random() * 2}s`;
+          p.style.fontSize = `${0.8 + Math.random() * 0.8}rem`;
+          document.body.appendChild(p);
+          setTimeout(() => p.remove(), 4500);
+        }, i * 150);
+      }
+    }
+
+    /* --------------------------------------------------------
+       J. INIT: Render all cards & kanji on page load
+    -------------------------------------------------------- */
+    ['N5','N4','N3','N2','N1'].forEach(lvl => {
+      renderCard(lvl);
+      renderKanji(lvl);
+    });
+
+    // Spawn a couple of welcome petals
+    setTimeout(() => spawnPetals(5), 600);
+
+  </script>
+
+</body>
+</html>
