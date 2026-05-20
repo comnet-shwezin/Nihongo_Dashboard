@@ -414,6 +414,170 @@
     .dot.active { background: var(--text-primary); }
 
     /* ----------------------------------------------------------
+       7b. VOCAB STATUS DASHBOARD (Count + Status Tracker)
+    ---------------------------------------------------------- */
+
+    .vocab-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+    .vocab-counter {
+      display: flex;
+      align-items: baseline;
+      gap: 0.3rem;
+    }
+    .vocab-counter .vc-current {
+      font-family: var(--font-mono);
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1;
+    }
+    .vocab-counter .vc-sep   { font-size: 0.9rem; color: var(--text-muted); }
+    .vocab-counter .vc-total { font-family: var(--font-mono); font-size: 0.85rem; color: var(--text-muted); }
+    .vocab-counter .vc-label { font-size: 0.6rem; color: var(--text-muted); letter-spacing: 0.1em; text-transform: uppercase; margin-left: 0.2rem; }
+
+    /* Overall status badge */
+    .vocab-status-badge {
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+      padding: 0.28rem 0.7rem;
+      border-radius: 999px;
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      border: 1px solid transparent;
+      transition: all 0.4s var(--ease);
+    }
+    .vocab-status-badge.status-notlearned {
+      background: rgba(92,90,114,0.2);
+      border-color: rgba(92,90,114,0.4);
+      color: var(--text-muted);
+    }
+    .vocab-status-badge.status-learning {
+      background: rgba(240,192,96,0.15);
+      border-color: rgba(240,192,96,0.4);
+      color: var(--gold);
+    }
+    .vocab-status-badge.status-completed {
+      background: rgba(86,217,180,0.15);
+      border-color: rgba(86,217,180,0.4);
+      color: var(--mint);
+    }
+
+    /* Segmented 3-colour progress bar */
+    .vocab-progress-wrap { width: 100%; }
+    .vocab-progress-track {
+      width: 100%;
+      height: 7px;
+      background: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+      display: flex;
+    }
+    .vpc-learned  { background: var(--mint); transition: width 0.5s var(--ease); height: 100%; }
+    .vpc-learning { background: var(--gold); transition: width 0.5s var(--ease); height: 100%; }
+
+    .vocab-progress-labels {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 0.4rem;
+      flex-wrap: wrap;
+      gap: 0.3rem;
+    }
+    .vpl-item {
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+      font-size: 0.6rem;
+      color: var(--text-muted);
+    }
+    .vpl-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+    .vpl-dot.green  { background: var(--mint); }
+    .vpl-dot.yellow { background: var(--gold); }
+    .vpl-dot.gray   { background: rgba(92,90,114,0.6); }
+    .vpl-count { font-weight: 700; color: var(--text-secondary); font-family: var(--font-mono); }
+
+    /* Per-word status chip shown below card */
+    .word-status-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      min-height: 1.4rem;
+    }
+    .word-status-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      padding: 0.2rem 0.65rem;
+      border-radius: 999px;
+      font-size: 0.62rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      border: 1px solid transparent;
+    }
+    .wsc-notlearned { background: rgba(92,90,114,0.18); border-color: rgba(92,90,114,0.35); color: var(--text-muted); }
+    .wsc-learning   { background: rgba(240,192,96,0.15); border-color: rgba(240,192,96,0.4); color: var(--gold); }
+    .wsc-learned    { background: rgba(86,217,180,0.15); border-color: rgba(86,217,180,0.4); color: var(--mint); }
+
+    /* Button explanation legend */
+    .btn-legend {
+      display: grid;
+      grid-template-columns: repeat(3,1fr);
+      gap: 0.4rem;
+      width: 100%;
+    }
+    .btn-legend-item {
+      background: var(--bg-card-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.45rem 0.4rem;
+      text-align: center;
+    }
+    .bli-btn  { font-size: 0.68rem; font-weight: 700; display: block; margin-bottom: 0.25rem; }
+    .bli-desc { font-size: 0.57rem; color: var(--text-muted); line-height: 1.4; display: block; }
+    .bli-btn.wrong-color   { color: var(--sakura); }
+    .bli-btn.skip-color    { color: var(--text-secondary); }
+    .bli-btn.correct-color { color: var(--mint); }
+
+    /* Completion celebration banner */
+    .vocab-complete-banner {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.6rem;
+      padding: 1.4rem;
+      background: linear-gradient(135deg,rgba(86,217,180,0.12),rgba(86,217,180,0.03));
+      border: 1px solid rgba(86,217,180,0.3);
+      border-radius: var(--radius);
+      text-align: center;
+      animation: panelIn 0.5s var(--ease);
+    }
+    .vcb-emoji { font-size: 2.2rem; }
+    .vcb-title { font-size: 1rem; font-weight: 700; color: var(--mint); }
+    .vcb-sub   { font-size: 0.72rem; color: var(--text-muted); line-height: 1.5; }
+    .vcb-reset {
+      margin-top: 0.4rem;
+      padding: 0.45rem 1.4rem;
+      border-radius: 999px;
+      border: 1px solid rgba(86,217,180,0.4);
+      background: rgba(86,217,180,0.1);
+      color: var(--mint);
+      font-size: 0.75rem;
+      font-weight: 700;
+      transition: all 0.2s;
+      cursor: pointer;
+    }
+    .vcb-reset:hover { background: rgba(86,217,180,0.22); transform: translateY(-1px); }
+
+    /* ----------------------------------------------------------
        8. COMPONENT: KANJI VIEWER
     ---------------------------------------------------------- */
     .kanji-display {
@@ -921,12 +1085,39 @@
             <span class="card-icon">🗂️</span>
           </div>
           <div class="flashcard-wrap">
-            <span class="wotd-label">Quick Flashcards</span>
-            <!-- Flashcard flips on click to reveal meaning -->
+
+            <!-- ① Counter + Overall Status Badge -->
+            <div class="vocab-header">
+              <div class="vocab-counter">
+                <span class="vc-current" id="vc-N5-cur">1</span>
+                <span class="vc-sep">/</span>
+                <span class="vc-total" id="vc-N5-tot">133</span>
+                <span class="vc-label">words</span>
+              </div>
+              <div class="vocab-status-badge status-notlearned" id="vsb-N5">
+                <span id="vsb-N5-icon">○</span>
+                <span id="vsb-N5-text">Not Started</span>
+              </div>
+            </div>
+
+            <!-- ② 3-colour segmented progress bar -->
+            <div class="vocab-progress-wrap">
+              <div class="vocab-progress-track">
+                <div class="vpc-learned"  id="vpc-N5-learned"  style="width:0%"></div>
+                <div class="vpc-learning" id="vpc-N5-learning" style="width:0%"></div>
+              </div>
+              <div class="vocab-progress-labels">
+                <div class="vpl-item"><span class="vpl-dot green"></span><span class="vpl-count" id="vpl-N5-got">0</span>&nbsp;Got it</div>
+                <div class="vpl-item"><span class="vpl-dot yellow"></span><span class="vpl-count" id="vpl-N5-again">0</span>&nbsp;Again</div>
+                <div class="vpl-item"><span class="vpl-dot gray"></span><span class="vpl-count" id="vpl-N5-unseen">133</span>&nbsp;Unseen</div>
+              </div>
+            </div>
+
+            <!-- ③ Flashcard (flip on tap) -->
             <div class="flashcard" id="fc-N5" role="button" tabindex="0" aria-label="Flip flashcard" onclick="flipCard('N5')">
               <div class="flashcard-inner">
                 <div class="flashcard-face flashcard-front">
-                  <span class="fc-jp" id="fc-N5-jp">食べる</span>
+                  <span class="fc-jp"   id="fc-N5-jp">食べる</span>
                   <span class="fc-kana" id="fc-N5-kana">たべる · taberu</span>
                   <span class="fc-hint">Tap to reveal ✦</span>
                 </div>
@@ -936,12 +1127,43 @@
                 </div>
               </div>
             </div>
+
+            <!-- ④ Per-word status chip -->
+            <div class="word-status-row">
+              <div class="word-status-chip wsc-notlearned" id="wsc-N5">○ Not learned yet</div>
+            </div>
+
+            <!-- ⑤ Action buttons -->
             <div class="fc-controls">
-              <button class="fc-btn wrong" onclick="nextCard('N5','wrong')">✗ Again</button>
-              <button class="fc-btn" onclick="nextCard('N5','skip')">→ Skip</button>
+              <button class="fc-btn wrong"   onclick="nextCard('N5','wrong')">✗ Again</button>
+              <button class="fc-btn"         onclick="nextCard('N5','skip')">→ Skip</button>
               <button class="fc-btn correct" onclick="nextCard('N5','correct')">✓ Got it</button>
             </div>
-            <div class="progress-dots" id="dots-N5" aria-label="Flashcard progress"></div>
+
+            <!-- ⑥ Button explanation legend -->
+            <div class="btn-legend">
+              <div class="btn-legend-item">
+                <span class="bli-btn wrong-color">✗ Again</span>
+                <span class="bli-desc">Still learning — card returns to the queue to repeat later</span>
+              </div>
+              <div class="btn-legend-item">
+                <span class="bli-btn skip-color">→ Skip</span>
+                <span class="bli-desc">Jump to next card without marking — status unchanged</span>
+              </div>
+              <div class="btn-legend-item">
+                <span class="bli-btn correct-color">✓ Got it</span>
+                <span class="bli-desc">Marked learned — counts toward your completion score</span>
+              </div>
+            </div>
+
+            <!-- ⑦ Completion celebration banner (shown when all learned) -->
+            <div class="vocab-complete-banner" id="vcb-N5">
+              <div class="vcb-emoji">🎉</div>
+              <div class="vcb-title">全部覚えました！ All Done!</div>
+              <div class="vcb-sub">You've completed all 133 N5 vocabulary words.<br>素晴らしい — Wonderful work!</div>
+              <button class="vcb-reset" onclick="resetVocab('N5')">🔁 Reset & Review Again</button>
+            </div>
+
           </div>
         </article>
 
@@ -1340,34 +1562,304 @@
       N5: {
         label: 'Beginner · Foundation',
         vocab: [
-          { jp:'食べる', kana:'たべる · taberu', en:'To eat', ex:'朝ごはんを食べます。|I eat breakfast.' },
-          { jp:'飲む',   kana:'のむ · nomu',    en:'To drink', ex:'水を飲みます。|I drink water.' },
-          { jp:'見る',   kana:'みる · miru',    en:'To see/watch', ex:'映画を見ます。|I watch a movie.' },
-          { jp:'大きい', kana:'おおきい · ookii', en:'Big / Large', ex:'大きい犬がいます。|There is a big dog.' },
-          { jp:'学校',   kana:'がっこう · gakkoo', en:'School', ex:'学校に行きます。|I go to school.' },
+          // ── VERBS (Group 1 · U-verbs) ── Minna no Nihongo L1–25
+          { jp:'会う',     kana:'あう · au',             en:'To meet',              ex:'友達に会います。|I will meet my friend.' },
+          { jp:'ある',     kana:'ある · aru',            en:'To exist (thing/place)',ex:'本があります。|There is a book.' },
+          { jp:'言う',     kana:'いう · iu',             en:'To say',               ex:'名前を言います。|I say my name.' },
+          { jp:'行く',     kana:'いく · iku',            en:'To go',                ex:'学校に行きます。|I go to school.' },
+          { jp:'急ぐ',     kana:'いそぐ · isogu',        en:'To hurry',             ex:'急いでください。|Please hurry.' },
+          { jp:'いる',     kana:'いる · iru',            en:'To exist (person/animal)',ex:'猫がいます。|There is a cat.' },
+          { jp:'歌う',     kana:'うたう · utau',         en:'To sing',              ex:'歌を歌います。|I sing a song.' },
+          { jp:'置く',     kana:'おく · oku',            en:'To put / place',       ex:'机の上に置きます。|I put it on the desk.' },
+          { jp:'押す',     kana:'おす · osu',            en:'To push / press',      ex:'ボタンを押します。|I press the button.' },
+          { jp:'泳ぐ',     kana:'およぐ · oyogu',        en:'To swim',              ex:'海で泳ぎます。|I swim in the sea.' },
+          { jp:'思う',     kana:'おもう · omou',         en:'To think',             ex:'そう思います。|I think so.' },
+          { jp:'買う',     kana:'かう · kau',            en:'To buy',               ex:'果物を買います。|I buy fruit.' },
+          { jp:'書く',     kana:'かく · kaku',           en:'To write',             ex:'手紙を書きます。|I write a letter.' },
+          { jp:'貸す',     kana:'かす · kasu',           en:'To lend',              ex:'本を貸します。|I lend a book.' },
+          { jp:'聞く',     kana:'きく · kiku',           en:'To listen / ask',      ex:'音楽を聞きます。|I listen to music.' },
+          { jp:'切る',     kana:'きる · kiru',           en:'To cut',               ex:'紙を切ります。|I cut the paper.' },
+          { jp:'来る',     kana:'くる · kuru',           en:'To come',              ex:'友達が来ます。|A friend comes.' },
+          { jp:'消す',     kana:'けす · kesu',           en:'To erase / turn off',  ex:'電気を消します。|I turn off the light.' },
+          { jp:'困る',     kana:'こまる · komaru',       en:'To be troubled / stuck',ex:'困っています。|I am in trouble.' },
+          { jp:'撮る',     kana:'とる · toru',           en:'To take (photo)',       ex:'写真を撮ります。|I take a photo.' },
+          { jp:'する',     kana:'する · suru',           en:'To do',                ex:'宿題をします。|I do homework.' },
+          { jp:'座る',     kana:'すわる · suwaru',       en:'To sit',               ex:'椅子に座ります。|I sit on a chair.' },
+          { jp:'知る',     kana:'しる · shiru',          en:'To know',              ex:'住所を知っています。|I know the address.' },
+          { jp:'立つ',     kana:'たつ · tatsu',          en:'To stand',             ex:'ここに立ちます。|I stand here.' },
+          { jp:'使う',     kana:'つかう · tsukau',       en:'To use',               ex:'パソコンを使います。|I use a computer.' },
+          { jp:'作る',     kana:'つくる · tsukuru',      en:'To make / create',     ex:'料理を作ります。|I make food.' },
+          { jp:'出す',     kana:'だす · dasu',           en:'To take out / submit',  ex:'宿題を出します。|I submit homework.' },
+          { jp:'飲む',     kana:'のむ · nomu',           en:'To drink',             ex:'水を飲みます。|I drink water.' },
+          { jp:'乗る',     kana:'のる · noru',           en:'To ride / get on',     ex:'電車に乗ります。|I get on the train.' },
+          { jp:'入る',     kana:'はいる · hairu',        en:'To enter',             ex:'部屋に入ります。|I enter the room.' },
+          { jp:'話す',     kana:'はなす · hanasu',       en:'To speak / talk',      ex:'日本語を話します。|I speak Japanese.' },
+          { jp:'引く',     kana:'ひく · hiku',           en:'To pull / play (instrument)',ex:'ギターを弾きます。|I play the guitar.' },
+          { jp:'休む',     kana:'やすむ · yasumu',       en:'To rest / take a day off',ex:'今日は休みます。|I rest today.' },
+          { jp:'読む',     kana:'よむ · yomu',           en:'To read',              ex:'本を読みます。|I read a book.' },
+          { jp:'分かる',   kana:'わかる · wakaru',       en:'To understand',        ex:'日本語が分かります。|I understand Japanese.' },
+          { jp:'渡す',     kana:'わたす · watasu',       en:'To hand over',         ex:'書類を渡します。|I hand over the documents.' },
+          { jp:'渡る',     kana:'わたる · wataru',       en:'To cross',             ex:'橋を渡ります。|I cross the bridge.' },
+          // ── VERBS (Group 2 · RU-verbs) ──
+          { jp:'起きる',   kana:'おきる · okiru',        en:'To wake up',           ex:'7時に起きます。|I wake up at 7.' },
+          { jp:'教える',   kana:'おしえる · oshieru',    en:'To teach / tell',      ex:'日本語を教えます。|I teach Japanese.' },
+          { jp:'覚える',   kana:'おぼえる · oboeru',     en:'To memorize / remember',ex:'漢字を覚えます。|I memorize kanji.' },
+          { jp:'降りる',   kana:'おりる · oriru',        en:'To get off',           ex:'バスを降ります。|I get off the bus.' },
+          { jp:'借りる',   kana:'かりる · kariru',       en:'To borrow',            ex:'本を借ります。|I borrow a book.' },
+          { jp:'着る',     kana:'きる · kiru',           en:'To wear (upper body)',  ex:'シャツを着ます。|I wear a shirt.' },
+          { jp:'食べる',   kana:'たべる · taberu',       en:'To eat',               ex:'朝ごはんを食べます。|I eat breakfast.' },
+          { jp:'出かける', kana:'でかける · dekakeru',   en:'To go out',            ex:'買い物に出かけます。|I go out shopping.' },
+          { jp:'出る',     kana:'でる · deru',           en:'To leave / exit',      ex:'家を出ます。|I leave home.' },
+          { jp:'見える',   kana:'みえる · mieru',        en:'To be visible',        ex:'富士山が見えます。|Mt. Fuji is visible.' },
+          { jp:'見せる',   kana:'みせる · miseru',       en:'To show',              ex:'写真を見せます。|I show the photo.' },
+          { jp:'見る',     kana:'みる · miru',           en:'To see / watch',       ex:'映画を見ます。|I watch a movie.' },
+          { jp:'着く',     kana:'つく · tsuku',          en:'To arrive',            ex:'駅に着きます。|I arrive at the station.' },
+          { jp:'寝る',     kana:'ねる · neru',           en:'To sleep',             ex:'11時に寝ます。|I sleep at 11.' },
+          { jp:'浴びる',   kana:'あびる · abiru',        en:'To shower / bathe in', ex:'シャワーを浴びます。|I take a shower.' },
+          { jp:'いれる',   kana:'いれる · ireru',        en:'To put in / make (tea)',ex:'お茶を入れます。|I make tea.' },
+          // ── NOUNS: People & Relationships ──
+          { jp:'お母さん', kana:'おかあさん · okaasan',  en:'Mother',               ex:'お母さんは先生です。|My mother is a teacher.' },
+          { jp:'お父さん', kana:'おとうさん · otousan',  en:'Father',               ex:'お父さんは医者です。|My father is a doctor.' },
+          { jp:'お兄さん', kana:'おにいさん · oniisan',  en:'Older brother',        ex:'お兄さんは大学生です。|My older brother is a university student.' },
+          { jp:'お姉さん', kana:'おねえさん · oneesan',  en:'Older sister',         ex:'お姉さんは会社員です。|My older sister is an office worker.' },
+          { jp:'弟',       kana:'おとうと · otouto',     en:'Younger brother',      ex:'弟は小学生です。|My younger brother is an elementary student.' },
+          { jp:'妹',       kana:'いもうと · imouto',     en:'Younger sister',       ex:'妹はかわいいです。|My younger sister is cute.' },
+          { jp:'友達',     kana:'ともだち · tomodachi',  en:'Friend',               ex:'友達と遊びます。|I play with a friend.' },
+          { jp:'先生',     kana:'せんせい · sensei',     en:'Teacher',              ex:'先生は親切です。|The teacher is kind.' },
+          { jp:'学生',     kana:'がくせい · gakusei',    en:'Student',              ex:'私は学生です。|I am a student.' },
+          { jp:'会社員',   kana:'かいしゃいん · kaishain',en:'Company employee',    ex:'父は会社員です。|My father is a company employee.' },
+          // ── NOUNS: Places ──
+          { jp:'学校',     kana:'がっこう · gakkoo',     en:'School',               ex:'学校に行きます。|I go to school.' },
+          { jp:'会社',     kana:'かいしゃ · kaisha',     en:'Company / Office',     ex:'会社で働きます。|I work at a company.' },
+          { jp:'駅',       kana:'えき · eki',            en:'Train station',        ex:'駅はどこですか？|Where is the station?' },
+          { jp:'病院',     kana:'びょういん · byouin',   en:'Hospital',             ex:'病院に行きます。|I go to the hospital.' },
+          { jp:'銀行',     kana:'ぎんこう · ginkou',     en:'Bank',                 ex:'銀行でお金をおろします。|I withdraw money at the bank.' },
+          { jp:'図書館',   kana:'としょかん · toshokan',  en:'Library',              ex:'図書館で勉強します。|I study at the library.' },
+          { jp:'郵便局',   kana:'ゆうびんきょく · yuubinkyoku',en:'Post office',    ex:'郵便局に行きます。|I go to the post office.' },
+          { jp:'レストラン',kana:'レストラン · resutoran', en:'Restaurant',          ex:'レストランで食べます。|I eat at a restaurant.' },
+          { jp:'デパート', kana:'デパート · depaato',    en:'Department store',     ex:'デパートで買い物します。|I shop at the department store.' },
+          { jp:'公園',     kana:'こうえん · kouen',      en:'Park',                 ex:'公園で運動します。|I exercise at the park.' },
+          // ── NOUNS: Things & Objects ──
+          { jp:'本',       kana:'ほん · hon',            en:'Book',                 ex:'本を読みます。|I read a book.' },
+          { jp:'新聞',     kana:'しんぶん · shinbun',    en:'Newspaper',            ex:'新聞を読みます。|I read the newspaper.' },
+          { jp:'雑誌',     kana:'ざっし · zasshi',       en:'Magazine',             ex:'雑誌を買います。|I buy a magazine.' },
+          { jp:'電話',     kana:'でんわ · denwa',        en:'Telephone',            ex:'電話をかけます。|I make a phone call.' },
+          { jp:'テレビ',   kana:'テレビ · terebi',       en:'Television / TV',      ex:'テレビを見ます。|I watch TV.' },
+          { jp:'車',       kana:'くるま · kuruma',       en:'Car',                  ex:'車で行きます。|I go by car.' },
+          { jp:'電車',     kana:'でんしゃ · densha',     en:'Train',                ex:'電車で行きます。|I go by train.' },
+          { jp:'自転車',   kana:'じてんしゃ · jitensha', en:'Bicycle',              ex:'自転車に乗ります。|I ride a bicycle.' },
+          { jp:'時計',     kana:'とけい · tokei',        en:'Watch / Clock',        ex:'時計を買いました。|I bought a watch.' },
+          { jp:'財布',     kana:'さいふ · saifu',        en:'Wallet',               ex:'財布がありません。|I don\'t have my wallet.' },
+          // ── NOUNS: Food & Drink ──
+          { jp:'ご飯',     kana:'ごはん · gohan',        en:'Cooked rice / Meal',   ex:'ご飯を食べます。|I eat rice/a meal.' },
+          { jp:'パン',     kana:'パン · pan',            en:'Bread',                ex:'パンを食べます。|I eat bread.' },
+          { jp:'水',       kana:'みず · mizu',           en:'Water',                ex:'水を飲みます。|I drink water.' },
+          { jp:'お茶',     kana:'おちゃ · ocha',         en:'Tea',                  ex:'お茶を飲みます。|I drink tea.' },
+          { jp:'お酒',     kana:'おさけ · osake',        en:'Alcohol / Rice wine',  ex:'お酒を飲みます。|I drink alcohol.' },
+          // ── ADJECTIVES (I-adjectives) ──
+          { jp:'大きい',   kana:'おおきい · ookii',      en:'Big / Large',          ex:'大きい犬がいます。|There is a big dog.' },
+          { jp:'小さい',   kana:'ちいさい · chiisai',    en:'Small / Little',       ex:'小さい花です。|It is a small flower.' },
+          { jp:'新しい',   kana:'あたらしい · atarashii', en:'New',                 ex:'新しい本を買いました。|I bought a new book.' },
+          { jp:'古い',     kana:'ふるい · furui',        en:'Old (thing)',           ex:'古い車です。|It is an old car.' },
+          { jp:'いい',     kana:'いい · ii',             en:'Good / Fine',           ex:'天気がいいです。|The weather is nice.' },
+          { jp:'悪い',     kana:'わるい · warui',        en:'Bad',                  ex:'天気が悪いです。|The weather is bad.' },
+          { jp:'高い',     kana:'たかい · takai',        en:'Tall / Expensive',     ex:'このビルは高いです。|This building is tall.' },
+          { jp:'安い',     kana:'やすい · yasui',        en:'Cheap / Inexpensive',  ex:'このお店は安いです。|This shop is cheap.' },
+          { jp:'暑い',     kana:'あつい · atsui',        en:'Hot (weather)',         ex:'今日は暑いです。|It is hot today.' },
+          { jp:'寒い',     kana:'さむい · samui',        en:'Cold (weather)',        ex:'冬は寒いです。|Winter is cold.' },
+          { jp:'楽しい',   kana:'たのしい · tanoshii',   en:'Fun / Enjoyable',      ex:'パーティーは楽しいです。|The party is fun.' },
+          { jp:'難しい',   kana:'むずかしい · muzukashii',en:'Difficult',            ex:'漢字は難しいです。|Kanji is difficult.' },
+          { jp:'易しい',   kana:'やさしい · yasashii',   en:'Easy / Gentle',        ex:'この問題は易しいです。|This question is easy.' },
+          { jp:'忙しい',   kana:'いそがしい · isogashii', en:'Busy',                ex:'今日は忙しいです。|I am busy today.' },
+          { jp:'面白い',   kana:'おもしろい · omoshiroi', en:'Interesting / Funny', ex:'この映画は面白いです。|This movie is interesting.' },
+          // ── ADJECTIVES (Na-adjectives) ──
+          { jp:'きれい',   kana:'きれい · kirei',        en:'Beautiful / Clean',    ex:'花がきれいです。|The flower is beautiful.' },
+          { jp:'親切',     kana:'しんせつ · shinsetsu',  en:'Kind',                 ex:'親切な人です。|He is a kind person.' },
+          { jp:'静か',     kana:'しずか · shizuka',      en:'Quiet',                ex:'ここは静かです。|It is quiet here.' },
+          { jp:'賑やか',   kana:'にぎやか · nigiyaka',   en:'Lively / Bustling',    ex:'駅の近くは賑やかです。|Near the station is lively.' },
+          { jp:'好き',     kana:'すき · suki',           en:'Like / Fond of',       ex:'音楽が好きです。|I like music.' },
+          { jp:'嫌い',     kana:'きらい · kirai',        en:'Dislike',              ex:'野菜が嫌いです。|I dislike vegetables.' },
+          { jp:'上手',     kana:'じょうず · jouzu',      en:'Skilled / Good at',    ex:'料理が上手です。|He is good at cooking.' },
+          { jp:'下手',     kana:'へた · heta',           en:'Bad at / Unskilled',   ex:'歌が下手です。|I am bad at singing.' },
+          { jp:'有名',     kana:'ゆうめい · yuumei',     en:'Famous',               ex:'有名な歌手です。|She is a famous singer.' },
+          { jp:'暇',       kana:'ひま · hima',           en:'Free (time) / Bored',  ex:'今日は暇です。|I am free today.' },
+          // ── NOUNS: Time ──
+          { jp:'今',       kana:'いま · ima',            en:'Now',                  ex:'今何時ですか？|What time is it now?' },
+          { jp:'今日',     kana:'きょう · kyou',         en:'Today',                ex:'今日は月曜日です。|Today is Monday.' },
+          { jp:'明日',     kana:'あした · ashita',       en:'Tomorrow',             ex:'明日また来ます。|I\'ll come again tomorrow.' },
+          { jp:'昨日',     kana:'きのう · kinou',        en:'Yesterday',            ex:'昨日映画を見ました。|I watched a movie yesterday.' },
+          { jp:'来週',     kana:'らいしゅう · raishuu',  en:'Next week',            ex:'来週旅行します。|I will travel next week.' },
+          { jp:'先週',     kana:'せんしゅう · senshuu',  en:'Last week',            ex:'先週テストがありました。|There was a test last week.' },
+          { jp:'毎日',     kana:'まいにち · mainichi',   en:'Every day',            ex:'毎日勉強します。|I study every day.' },
+          { jp:'午前',     kana:'ごぜん · gozen',        en:'AM / Morning',         ex:'午前8時です。|It is 8 AM.' },
+          { jp:'午後',     kana:'ごご · gogo',           en:'PM / Afternoon',       ex:'午後3時に来ます。|I will come at 3 PM.' },
+          { jp:'週末',     kana:'しゅうまつ · shuumatsu',en:'Weekend',              ex:'週末は休みます。|I rest on weekends.' },
+          // ── NOUNS: Quantities & Numbers ──
+          { jp:'一つ',     kana:'ひとつ · hitotsu',      en:'One (thing)',           ex:'一つください。|Please give me one.' },
+          { jp:'二つ',     kana:'ふたつ · futatsu',      en:'Two (things)',          ex:'二つ買いました。|I bought two.' },
+          { jp:'いくつ',   kana:'いくつ · ikutsu',       en:'How many?',            ex:'りんごはいくつですか？|How many apples are there?' },
+          { jp:'全部',     kana:'ぜんぶ · zenbu',        en:'All / Everything',     ex:'全部食べました。|I ate everything.' },
+          { jp:'少し',     kana:'すこし · sukoshi',      en:'A little',             ex:'少し待ってください。|Please wait a little.' },
+          // ── NOUNS: Other common ──
+          { jp:'お金',     kana:'おかね · okane',        en:'Money',                ex:'お金がほしい。|I want money.' },
+          { jp:'時間',     kana:'じかん · jikan',        en:'Time',                 ex:'時間がありません。|I have no time.' },
+          { jp:'仕事',     kana:'しごと · shigoto',      en:'Work / Job',           ex:'仕事が好きです。|I like my work.' },
+          { jp:'言葉',     kana:'ことば · kotoba',       en:'Word / Language',      ex:'日本語の言葉を覚えます。|I memorize Japanese words.' },
+          { jp:'意味',     kana:'いみ · imi',            en:'Meaning',              ex:'この言葉の意味は？|What is the meaning of this word?' },
         ],
         kanji: [
-          { char:'日', read:'にち / ひ · nichi / hi', meaning:'Sun · Day', strokes:4 },
-          { char:'山', read:'さん / やま · san / yama', meaning:'Mountain', strokes:3 },
-          { char:'水', read:'すい / みず · sui / mizu', meaning:'Water', strokes:4 },
-          { char:'火', read:'か / ひ · ka / hi', meaning:'Fire', strokes:4 },
+          // ── N5 Kanji: All 103 characters per JLPT standard ──
+          { char:'一', read:'いち · ichi',     meaning:'One',            strokes:1 },
+          { char:'二', read:'に · ni',         meaning:'Two',            strokes:2 },
+          { char:'三', read:'さん · san',      meaning:'Three',          strokes:3 },
+          { char:'四', read:'し / よん · shi', meaning:'Four',           strokes:5 },
+          { char:'五', read:'ご · go',         meaning:'Five',           strokes:4 },
+          { char:'六', read:'ろく · roku',     meaning:'Six',            strokes:4 },
+          { char:'七', read:'しち / なな · shichi', meaning:'Seven',     strokes:2 },
+          { char:'八', read:'はち · hachi',    meaning:'Eight',          strokes:2 },
+          { char:'九', read:'く / きゅう · ku', meaning:'Nine',          strokes:2 },
+          { char:'十', read:'じゅう · juu',    meaning:'Ten',            strokes:2 },
+          { char:'百', read:'ひゃく · hyaku',  meaning:'Hundred',        strokes:6 },
+          { char:'千', read:'せん · sen',      meaning:'Thousand',       strokes:3 },
+          { char:'万', read:'まん · man',      meaning:'Ten thousand',   strokes:3 },
+          { char:'円', read:'えん · en',       meaning:'Yen · Circle',   strokes:4 },
+          { char:'年', read:'ねん / とし · nen', meaning:'Year',         strokes:6 },
+          { char:'月', read:'つき / げつ · tsuki', meaning:'Moon · Month', strokes:4 },
+          { char:'日', read:'にち / ひ · nichi', meaning:'Sun · Day',   strokes:4 },
+          { char:'時', read:'じ / とき · ji',  meaning:'Time · Hour',    strokes:10 },
+          { char:'分', read:'ふん / ぶん · fun', meaning:'Minute · Part', strokes:4 },
+          { char:'半', read:'はん · han',      meaning:'Half',           strokes:5 },
+          { char:'今', read:'いま / こん · ima', meaning:'Now · Present', strokes:4 },
+          { char:'何', read:'なに / なん · nani', meaning:'What',        strokes:7 },
+          { char:'人', read:'ひと / じん · hito', meaning:'Person',      strokes:2 },
+          { char:'男', read:'おとこ / だん · otoko', meaning:'Male · Man', strokes:7 },
+          { char:'女', read:'おんな / じょ · onna', meaning:'Female · Woman', strokes:3 },
+          { char:'子', read:'こ / し · ko',    meaning:'Child',          strokes:3 },
+          { char:'父', read:'ちち / ふ · chichi', meaning:'Father',      strokes:4 },
+          { char:'母', read:'はは / ぼ · haha', meaning:'Mother',        strokes:5 },
+          { char:'私', read:'わたし / し · watashi', meaning:'I / Private', strokes:7 },
+          { char:'友', read:'とも / ゆう · tomo', meaning:'Friend',      strokes:4 },
+          { char:'先', read:'さき / せん · saki', meaning:'Before · Ahead', strokes:6 },
+          { char:'生', read:'いきる / せい · ikiru', meaning:'Life · Birth', strokes:5 },
+          { char:'学', read:'まなぶ / がく · manabu', meaning:'Study · Learn', strokes:8 },
+          { char:'校', read:'こう · kou',      meaning:'School',         strokes:10 },
+          { char:'語', read:'ご / かたる · go', meaning:'Language · Word', strokes:14 },
+          { char:'国', read:'くに / こく · kuni', meaning:'Country',     strokes:8 },
+          { char:'山', read:'やま / さん · yama', meaning:'Mountain',    strokes:3 },
+          { char:'川', read:'かわ / せん · kawa', meaning:'River',       strokes:3 },
+          { char:'木', read:'き / もく · ki',   meaning:'Tree · Wood',   strokes:4 },
+          { char:'林', read:'はやし / りん · hayashi', meaning:'Grove',  strokes:8 },
+          { char:'森', read:'もり / しん · mori', meaning:'Forest',      strokes:12 },
+          { char:'花', read:'はな / か · hana', meaning:'Flower',        strokes:7 },
+          { char:'草', read:'くさ / そう · kusa', meaning:'Grass',       strokes:9 },
+          { char:'水', read:'みず / すい · mizu', meaning:'Water',       strokes:4 },
+          { char:'火', read:'ひ / か · hi',     meaning:'Fire',           strokes:4 },
+          { char:'土', read:'つち / ど · tsuchi', meaning:'Earth · Soil', strokes:3 },
+          { char:'空', read:'そら / くう · sora', meaning:'Sky · Empty', strokes:8 },
+          { char:'天', read:'あめ / てん · ame', meaning:'Heaven · Sky', strokes:4 },
+          { char:'気', read:'き / け · ki',     meaning:'Spirit · Air',  strokes:6 },
+          { char:'金', read:'かね / きん · kane', meaning:'Gold · Money', strokes:8 },
+          { char:'石', read:'いし / せき · ishi', meaning:'Stone',       strokes:5 },
+          { char:'車', read:'くるま / しゃ · kuruma', meaning:'Car · Vehicle', strokes:7 },
+          { char:'電', read:'でん · den',       meaning:'Electricity',    strokes:13 },
+          { char:'駅', read:'えき · eki',       meaning:'Station',        strokes:14 },
+          { char:'道', read:'みち / どう · michi', meaning:'Road · Way', strokes:12 },
+          { char:'門', read:'もん · mon',       meaning:'Gate',           strokes:8 },
+          { char:'口', read:'くち / こう · kuchi', meaning:'Mouth · Opening', strokes:3 },
+          { char:'目', read:'め / もく · me',   meaning:'Eye',            strokes:5 },
+          { char:'耳', read:'みみ / じ · mimi', meaning:'Ear',            strokes:6 },
+          { char:'手', read:'て / しゅ · te',   meaning:'Hand',           strokes:4 },
+          { char:'足', read:'あし / そく · ashi', meaning:'Foot · Leg',  strokes:7 },
+          { char:'体', read:'からだ / たい · karada', meaning:'Body',    strokes:7 },
+          { char:'食', read:'たべる / しょく · taberu', meaning:'Eat · Food', strokes:9 },
+          { char:'飲', read:'のむ / いん · nomu', meaning:'Drink',        strokes:12 },
+          { char:'見', read:'みる / けん · miru', meaning:'See · Look',  strokes:7 },
+          { char:'聞', read:'きく / ぶん · kiku', meaning:'Hear · Ask',  strokes:14 },
+          { char:'話', read:'はなす / わ · hanasu', meaning:'Speak · Talk', strokes:13 },
+          { char:'読', read:'よむ / どく · yomu', meaning:'Read',         strokes:14 },
+          { char:'書', read:'かく / しょ · kaku', meaning:'Write',        strokes:10 },
+          { char:'買', read:'かう / ばい · kau', meaning:'Buy',           strokes:12 },
+          { char:'来', read:'くる / らい · kuru', meaning:'Come',         strokes:7 },
+          { char:'行', read:'いく / こう · iku', meaning:'Go',            strokes:6 },
+          { char:'出', read:'でる / しゅつ · deru', meaning:'Exit · Leave', strokes:5 },
+          { char:'入', read:'はいる / にゅう · hairu', meaning:'Enter',   strokes:2 },
+          { char:'上', read:'うえ / じょう · ue', meaning:'Up · Above',  strokes:3 },
+          { char:'下', read:'した / か · shita', meaning:'Down · Below',  strokes:3 },
+          { char:'中', read:'なか / ちゅう · naka', meaning:'Middle · Inside', strokes:4 },
+          { char:'右', read:'みぎ / う · migi', meaning:'Right',          strokes:5 },
+          { char:'左', read:'ひだり / さ · hidari', meaning:'Left',       strokes:5 },
+          { char:'外', read:'そと / がい · soto', meaning:'Outside',      strokes:5 },
+          { char:'前', read:'まえ / ぜん · mae', meaning:'Front · Before', strokes:9 },
+          { char:'後', read:'あと / こう · ato', meaning:'After · Behind', strokes:9 },
+          { char:'北', read:'きた / ほく · kita', meaning:'North',        strokes:5 },
+          { char:'南', read:'みなみ / なん · minami', meaning:'South',    strokes:9 },
+          { char:'東', read:'ひがし / とう · higashi', meaning:'East',    strokes:8 },
+          { char:'西', read:'にし / せい · nishi', meaning:'West',        strokes:6 },
+          { char:'大', read:'おおきい / だい · ookii', meaning:'Big · Great', strokes:3 },
+          { char:'小', read:'ちいさい / しょう · chiisai', meaning:'Small', strokes:3 },
+          { char:'高', read:'たかい / こう · takai', meaning:'High · Tall · Expensive', strokes:10 },
+          { char:'安', read:'やすい / あん · yasui', meaning:'Cheap · Safe', strokes:6 },
+          { char:'新', read:'あたらしい / しん · atarashii', meaning:'New', strokes:13 },
+          { char:'古', read:'ふるい / こ · furui', meaning:'Old · Ancient', strokes:5 },
+          { char:'白', read:'しろ / はく · shiro', meaning:'White',        strokes:5 },
+          { char:'黒', read:'くろ / こく · kuro', meaning:'Black',         strokes:11 },
+          { char:'赤', read:'あか / せき · aka', meaning:'Red',            strokes:7 },
+          { char:'青', read:'あお / せい · ao', meaning:'Blue · Green',    strokes:8 },
+          { char:'長', read:'ながい / ちょう · nagai', meaning:'Long',     strokes:8 },
+          { char:'多', read:'おおい / た · ooi', meaning:'Many · Much',    strokes:6 },
+          { char:'少', read:'すくない / しょう · sukunai', meaning:'Few · Little', strokes:4 },
+          { char:'半', read:'はん · han',      meaning:'Half',             strokes:5 },
+          { char:'每', read:'まい · mai',      meaning:'Every · Each',     strokes:6 },
+          { char:'週', read:'しゅう · shuu',   meaning:'Week',             strokes:11 },
+          { char:'曜', read:'よう · you',      meaning:'Day of week',      strokes:18 },
+          { char:'午', read:'ご · go',         meaning:'Noon',             strokes:4 },
+          { char:'本', read:'ほん / もと · hon', meaning:'Book · Origin',  strokes:5 },
         ],
         quiz: [
-          { q:'What does 食べる mean?', jp:'食べる', opts:['To drink','To eat','To sleep','To run'], ans:1 },
-          { q:'Which kanji means "mountain"?', jp:'', opts:['川','山','木','火'], ans:1 },
-          { q:'How do you say "school" in Japanese?', jp:'', opts:['会社','図書館','学校','病院'], ans:2 },
-          { q:'Complete: わたしは＿＿です。', jp:'', opts:['に','を','は','が'], ans:2 },
-          { q:'What does 大きい mean?', jp:'大きい', opts:['Small','Fast','Big','Old'], ans:2 },
+          { q:'What does 食べる mean?',         jp:'食べる', opts:['To drink','To eat','To sleep','To run'],          ans:1 },
+          { q:'Which kanji means "mountain"?',  jp:'',       opts:['川','山','木','火'],                             ans:1 },
+          { q:'友達 means?',                    jp:'友達',   opts:['Teacher','Family','Friend','Neighbour'],         ans:2 },
+          { q:'What does 大きい mean?',         jp:'大きい', opts:['Small','Fast','Big','Old'],                     ans:2 },
+          { q:'Which verb means "to go"?',      jp:'',       opts:['来る','見る','行く','する'],                    ans:2 },
+          { q:'What does 時間 mean?',           jp:'時間',   opts:['Money','Place','Time','Weather'],               ans:2 },
+          { q:'Which means "to listen"?',       jp:'',       opts:['話す','聞く','飲む','ある'],                    ans:1 },
+          { q:'What does 電車 mean?',           jp:'電車',   opts:['Bus','Taxi','Train','Bicycle'],                ans:2 },
+          { q:'いい means?',                    jp:'いい',   opts:['Bad','Good','Fast','New'],                     ans:1 },
+          { q:'Which kanji means "fire"?',      jp:'',       opts:['水','土','火','木'],                           ans:2 },
+          { q:'What does 買う mean?',           jp:'買う',   opts:['To sell','To buy','To give','To take'],        ans:1 },
+          { q:'静か means?',                    jp:'静か',   opts:['Noisy','Busy','Quiet','Dirty'],                ans:2 },
+          { q:'Which means "to wake up"?',      jp:'',       opts:['寝る','起きる','座る','立つ'],                 ans:1 },
+          { q:'お金 means?',                    jp:'お金',   opts:['Food','Money','Time','Place'],                 ans:1 },
+          { q:'What does 分かる mean?',         jp:'分かる', opts:['To forget','To remember','To understand','To study'], ans:2 },
         ]
       },
       N4: {
         label: 'Elementary · Building',
         vocab: [
-          { jp:'練習', kana:'れんしゅう · renshuu', en:'Practice', ex:'毎日練習します。|I practice every day.' },
-          { jp:'準備', kana:'じゅんび · junbi', en:'Preparation', ex:'準備ができています。|I am ready.' },
-          { jp:'経済', kana:'けいざい · keizai', en:'Economy', ex:'経済が成長している。|The economy is growing.' },
-          { jp:'趣味', kana:'しゅみ · shumi', en:'Hobby', ex:'趣味は読書です。|My hobby is reading.' },
-          { jp:'連絡', kana:'れんらく · renraku', en:'Contact / Communication', ex:'後で連絡します。|I\'ll contact you later.' },
+          // Verbs
+          { jp:'練習する', kana:'れんしゅうする · renshuu suru', en:'To practice',        ex:'毎日練習します。|I practice every day.' },
+          { jp:'説明する', kana:'せつめいする · setsumei suru', en:'To explain',          ex:'先生が説明します。|The teacher explains.' },
+          { jp:'比べる',   kana:'くらべる · kuraberu',         en:'To compare',          ex:'値段を比べます。|I compare prices.' },
+          { jp:'決める',   kana:'きめる · kimeru',            en:'To decide',           ex:'計画を決めます。|I decide on a plan.' },
+          { jp:'集める',   kana:'あつめる · atsumeru',        en:'To collect / gather', ex:'切手を集めます。|I collect stamps.' },
+          // Nouns
+          { jp:'準備',     kana:'じゅんび · junbi',           en:'Preparation',         ex:'準備ができています。|I am ready.' },
+          { jp:'経済',     kana:'けいざい · keizai',          en:'Economy',             ex:'経済が成長している。|The economy is growing.' },
+          { jp:'趣味',     kana:'しゅみ · shumi',            en:'Hobby',               ex:'趣味は読書です。|My hobby is reading.' },
+          { jp:'連絡',     kana:'れんらく · renraku',         en:'Contact / Communication', ex:'後で連絡します。|I\'ll contact you later.' },
+          { jp:'事故',     kana:'じこ · jiko',               en:'Accident',            ex:'交通事故がありました。|There was a traffic accident.' },
+          { jp:'予定',     kana:'よてい · yotei',            en:'Schedule / Plan',     ex:'明日の予定は？|What are your plans for tomorrow?' },
+          { jp:'記念',     kana:'きねん · kinen',            en:'Commemoration',       ex:'記念日を祝います。|I celebrate the anniversary.' },
+          { jp:'様子',     kana:'ようす · yousu',            en:'Appearance / State',  ex:'様子を見ます。|I\'ll see how things go.' },
+          // Adjectives / Na-adj
+          { jp:'親切',     kana:'しんせつ · shinsetsu',       en:'Kind / Helpful',      ex:'親切な人です。|He is a kind person.' },
+          { jp:'丁寧',     kana:'ていねい · teinei',          en:'Polite / Careful',    ex:'丁寧に書いてください。|Please write carefully.' },
+          { jp:'複雑',     kana:'ふくざつ · fukuzatsu',       en:'Complicated',         ex:'複雑な問題です。|It is a complicated problem.' },
+          // More vocab
+          { jp:'景色',     kana:'けしき · keshiki',          en:'Scenery / View',      ex:'山の景色が綺麗です。|The mountain view is beautiful.' },
+          { jp:'文化',     kana:'ぶんか · bunka',            en:'Culture',             ex:'日本文化が好きです。|I like Japanese culture.' },
+          { jp:'方法',     kana:'ほうほう · houhou',          en:'Method / Way',        ex:'いい方法があります。|There is a good method.' },
+          { jp:'注意',     kana:'ちゅうい · chuui',          en:'Caution / Attention', ex:'注意してください。|Please be careful.' },
         ],
         kanji: [
           { char:'急', read:'きゅう · kyuu', meaning:'Sudden · Urgent', strokes:9 },
@@ -1376,21 +1868,45 @@
           { char:'空', read:'くう / そら · kuu / sora', meaning:'Sky · Empty', strokes:8 },
         ],
         quiz: [
-          { q:'What does 練習 mean?', jp:'練習', opts:['Study','Practice','Work','Rest'], ans:1 },
-          { q:'～てから means?', jp:'', opts:['While doing','Before doing','After doing','Without doing'], ans:2 },
-          { q:'What does 趣味 mean?', jp:'趣味', opts:['Interest','Money','Hobby','Food'], ans:2 },
-          { q:'Which means "illness"?', jp:'', opts:['旅','急','空','病'], ans:3 },
-          { q:'準備 means?', jp:'準備', opts:['Research','Preparation','Exercise','Schedule'], ans:1 },
+          { q:'What does 練習 mean?',         jp:'練習', opts:['Study','Practice','Work','Rest'],               ans:1 },
+          { q:'～てから means?',               jp:'',     opts:['While doing','Before doing','After doing','Without doing'], ans:2 },
+          { q:'趣味 means?',                  jp:'趣味', opts:['Interest','Money','Hobby','Food'],              ans:2 },
+          { q:'Which kanji means "illness"?', jp:'',     opts:['旅','急','空','病'],                           ans:3 },
+          { q:'準備 means?',                  jp:'準備', opts:['Research','Preparation','Exercise','Schedule'], ans:1 },
+          { q:'親切 means?',                  jp:'親切', opts:['Strict','Lonely','Kind','Busy'],               ans:2 },
+          { q:'What does 予定 mean?',         jp:'予定', opts:['Memory','Schedule','Report','Result'],          ans:1 },
+          { q:'決める means?',                jp:'決める', opts:['To forget','To decide','To change','To find'], ans:1 },
+          { q:'文化 means?',                  jp:'文化', opts:['History','Language','Culture','Art'],           ans:2 },
+          { q:'注意 means?',                  jp:'注意', opts:['Interest','Caution','Agreement','Request'],    ans:1 },
         ]
       },
       N3: {
         label: 'Intermediate · Expanding',
         vocab: [
-          { jp:'経験', kana:'けいけん · keiken', en:'Experience', ex:'海外の経験があります。|I have overseas experience.' },
-          { jp:'影響', kana:'えいきょう · eikyou', en:'Influence / Impact', ex:'環境に影響を与える。|To impact the environment.' },
-          { jp:'状況', kana:'じょうきょう · joukyou', en:'Situation / Circumstances', ex:'状況を説明します。|I\'ll explain the situation.' },
-          { jp:'原因', kana:'げんいん · genin', en:'Cause / Reason', ex:'原因を調べます。|I\'ll investigate the cause.' },
-          { jp:'解決', kana:'かいけつ · kaiketsu', en:'Solution / Resolution', ex:'問題を解決しました。|I resolved the problem.' },
+          // Nouns
+          { jp:'経験',   kana:'けいけん · keiken',       en:'Experience',              ex:'海外の経験があります。|I have overseas experience.' },
+          { jp:'影響',   kana:'えいきょう · eikyou',     en:'Influence / Impact',      ex:'環境に影響を与える。|To impact the environment.' },
+          { jp:'状況',   kana:'じょうきょう · joukyou',  en:'Situation / Circumstances', ex:'状況を説明します。|I\'ll explain the situation.' },
+          { jp:'原因',   kana:'げんいん · genin',        en:'Cause / Reason',          ex:'原因を調べます。|I\'ll investigate the cause.' },
+          { jp:'解決',   kana:'かいけつ · kaiketsu',     en:'Solution / Resolution',   ex:'問題を解決しました。|I resolved the problem.' },
+          { jp:'意見',   kana:'いけん · iken',           en:'Opinion',                 ex:'意見を言ってください。|Please share your opinion.' },
+          { jp:'機会',   kana:'きかい · kikai',          en:'Opportunity / Chance',    ex:'いい機会です。|It\'s a good opportunity.' },
+          { jp:'態度',   kana:'たいど · taido',          en:'Attitude / Manner',       ex:'態度を改めます。|I\'ll change my attitude.' },
+          { jp:'目的',   kana:'もくてき · mokuteki',     en:'Purpose / Goal',          ex:'目的を達成した。|I achieved the goal.' },
+          { jp:'能力',   kana:'のうりょく · nouryoku',   en:'Ability / Capacity',      ex:'能力を伸ばす。|To develop one\'s ability.' },
+          // Verbs
+          { jp:'認める', kana:'みとめる · mitomeru',     en:'To acknowledge / admit',  ex:'失敗を認めました。|I acknowledged the failure.' },
+          { jp:'断る',   kana:'ことわる · kotowaru',     en:'To refuse / decline',     ex:'申し出を断りました。|I declined the offer.' },
+          { jp:'比較する', kana:'ひかくする · hikaku suru', en:'To compare',           ex:'二つを比較します。|I compare the two.' },
+          { jp:'確認する', kana:'かくにんする · kakunin suru', en:'To confirm / verify', ex:'予約を確認します。|I\'ll confirm the reservation.' },
+          // Adjectives
+          { jp:'複雑な', kana:'ふくざつな · fukuzatsu na', en:'Complex / Complicated', ex:'複雑な事情があります。|There are complex circumstances.' },
+          { jp:'適切な', kana:'てきせつな · tekisetsu na', en:'Appropriate / Suitable', ex:'適切な対応をします。|I\'ll take appropriate action.' },
+          { jp:'具体的な', kana:'ぐたいてきな · gutaiteki na', en:'Concrete / Specific', ex:'具体的な例を挙げます。|I\'ll give a specific example.' },
+          // More nouns
+          { jp:'責任',   kana:'せきにん · sekinin',      en:'Responsibility',          ex:'責任を取ります。|I\'ll take responsibility.' },
+          { jp:'努力',   kana:'どりょく · doryoku',      en:'Effort',                  ex:'努力が実を結んだ。|The effort bore fruit.' },
+          { jp:'記憶',   kana:'きおく · kioku',          en:'Memory',                  ex:'記憶が薄れていく。|The memory is fading.' },
         ],
         kanji: [
           { char:'複', read:'ふく · fuku', meaning:'Duplicate · Complex', strokes:14 },
@@ -1399,21 +1915,45 @@
           { char:'責', read:'せき / せ · seki', meaning:'Responsibility', strokes:11 },
         ],
         quiz: [
-          { q:'What does 影響 mean?', jp:'影響', opts:['Education','Influence','Preparation','Decision'], ans:1 },
-          { q:'〜ばかりでなく means?', jp:'', opts:['Even though','Not only','Because of','In spite of'], ans:1 },
-          { q:'原因 translates to?', jp:'原因', opts:['Result','Cause','Effect','Solution'], ans:1 },
-          { q:'Which means "suitable"?', jp:'', opts:['断','複','適','責'], ans:2 },
-          { q:'解決 means?', jp:'解決', opts:['Conflict','Progress','Resolution','Agreement'], ans:2 },
+          { q:'What does 影響 mean?',         jp:'影響', opts:['Education','Influence','Preparation','Decision'], ans:1 },
+          { q:'〜ばかりでなく means?',         jp:'',     opts:['Even though','Not only','Because of','In spite of'], ans:1 },
+          { q:'原因 translates to?',          jp:'原因', opts:['Result','Cause','Effect','Solution'],           ans:1 },
+          { q:'Which means "suitable"?',      jp:'',     opts:['断','複','適','責'],                           ans:2 },
+          { q:'解決 means?',                  jp:'解決', opts:['Conflict','Progress','Resolution','Agreement'],  ans:2 },
+          { q:'意見 means?',                  jp:'意見', opts:['Question','Opinion','Answer','Idea'],           ans:1 },
+          { q:'断る means?',                  jp:'断る', opts:['To accept','To refuse','To ask','To wait'],     ans:1 },
+          { q:'責任 means?',                  jp:'責任', opts:['Reason','Responsibility','Report','Research'],  ans:1 },
+          { q:'努力 means?',                  jp:'努力', opts:['Talent','Effort','Success','Luck'],             ans:1 },
+          { q:'機会 means?',                  jp:'機会', opts:['Machine','Result','Opportunity','Skill'],       ans:2 },
         ]
       },
       N2: {
         label: 'Upper Intermediate',
         vocab: [
-          { jp:'曖昧', kana:'あいまい · aimai', en:'Vague · Ambiguous', ex:'曖昧な返事をしないでください。|Please don\'t give a vague reply.' },
-          { jp:'妥当', kana:'だとう · datou', en:'Appropriate · Valid', ex:'妥当な判断です。|It is a valid judgment.' },
-          { jp:'顕著', kana:'けんちょ · kencho', en:'Remarkable · Striking', ex:'顕著な効果があります。|There is a remarkable effect.' },
-          { jp:'懸念', kana:'けねん · kenen', en:'Concern · Apprehension', ex:'安全面に懸念があります。|There are safety concerns.' },
-          { jp:'逆説', kana:'ぎゃくせつ · gyakusetsu', en:'Paradox', ex:'人生の逆説を感じる。|I feel the paradox of life.' },
+          // Abstract nouns
+          { jp:'曖昧',     kana:'あいまい · aimai',           en:'Vague · Ambiguous',       ex:'曖昧な返事をしないでください。|Please don\'t give a vague reply.' },
+          { jp:'妥当',     kana:'だとう · datou',             en:'Appropriate · Valid',     ex:'妥当な判断です。|It is a valid judgment.' },
+          { jp:'顕著',     kana:'けんちょ · kencho',          en:'Remarkable · Striking',   ex:'顕著な効果があります。|There is a remarkable effect.' },
+          { jp:'懸念',     kana:'けねん · kenen',             en:'Concern · Apprehension',  ex:'安全面に懸念があります。|There are safety concerns.' },
+          { jp:'逆説',     kana:'ぎゃくせつ · gyakusetsu',    en:'Paradox',                 ex:'人生の逆説を感じる。|I feel the paradox of life.' },
+          { jp:'概念',     kana:'がいねん · gainen',          en:'Concept / Notion',        ex:'抽象的な概念です。|It is an abstract concept.' },
+          { jp:'根拠',     kana:'こんきょ · konkyo',          en:'Basis / Ground / Evidence', ex:'根拠を示してください。|Please show your evidence.' },
+          { jp:'矛盾',     kana:'むじゅん · mujun',           en:'Contradiction',           ex:'矛盾した意見です。|It\'s a contradictory opinion.' },
+          { jp:'観点',     kana:'かんてん · kanten',          en:'Viewpoint / Perspective', ex:'別の観点から見ると。|Looking from another perspective.' },
+          { jp:'傾向',     kana:'けいこう · keikou',          en:'Tendency / Trend',        ex:'最近の傾向として。|As a recent trend.' },
+          // Verbs & expressions
+          { jp:'踏まえる', kana:'ふまえる · fumaeru',         en:'To take into account',    ex:'現状を踏まえて決めます。|I\'ll decide based on the situation.' },
+          { jp:'見直す',   kana:'みなおす · minaosu',         en:'To review / reconsider',  ex:'計画を見直します。|I\'ll review the plan.' },
+          { jp:'促す',     kana:'うながす · unagasu',         en:'To encourage / urge',     ex:'改善を促します。|I\'ll encourage improvement.' },
+          { jp:'伴う',     kana:'ともなう · tomonau',         en:'To accompany / involve',  ex:'リスクを伴います。|It involves risks.' },
+          // Adjectives
+          { jp:'緻密な',   kana:'ちみつな · chimitsuna',      en:'Meticulous / Precise',    ex:'緻密な計画を立てる。|To make a meticulous plan.' },
+          { jp:'柔軟な',   kana:'じゅうなんな · juunan na',   en:'Flexible',                ex:'柔軟な対応が必要です。|Flexible response is needed.' },
+          // More nouns
+          { jp:'前提',     kana:'ぜんてい · zentei',          en:'Premise / Precondition',  ex:'前提として確認します。|I\'ll confirm as a premise.' },
+          { jp:'余地',     kana:'よち · yochi',               en:'Room / Margin / Leeway',  ex:'改善の余地があります。|There is room for improvement.' },
+          { jp:'配慮',     kana:'はいりょ · hairyo',          en:'Consideration / Regard',  ex:'配慮が足りません。|There is a lack of consideration.' },
+          { jp:'把握',     kana:'はあく · haaku',             en:'Grasp / Understanding',   ex:'状況を把握しています。|I grasp the situation.' },
         ],
         kanji: [
           { char:'概', read:'がい · gai', meaning:'Outline · Generally', strokes:14 },
@@ -1422,21 +1962,45 @@
           { char:'硬', read:'こう / かた · kou', meaning:'Hard · Stiff', strokes:12 },
         ],
         quiz: [
-          { q:'曖昧 means?', jp:'曖昧', opts:['Certain','Clear','Vague','Specific'], ans:2 },
-          { q:'〜に反して means?', jp:'', opts:['According to','Contrary to','In addition to','Due to'], ans:1 },
-          { q:'顕著 means?', jp:'顕著', opts:['Hidden','Subtle','Remarkable','Ordinary'], ans:2 },
-          { q:'Which means "outline / generally"?', jp:'', opts:['携','硬','膨','概'], ans:3 },
-          { q:'懸念 means?', jp:'懸念', opts:['Hope','Concern','Confidence','Satisfaction'], ans:1 },
+          { q:'曖昧 means?',                     jp:'曖昧', opts:['Certain','Clear','Vague','Specific'],         ans:2 },
+          { q:'〜に反して means?',               jp:'',     opts:['According to','Contrary to','In addition to','Due to'], ans:1 },
+          { q:'顕著 means?',                     jp:'顕著', opts:['Hidden','Subtle','Remarkable','Ordinary'],    ans:2 },
+          { q:'Which means "outline/generally"?', jp:'',    opts:['携','硬','膨','概'],                         ans:3 },
+          { q:'懸念 means?',                     jp:'懸念', opts:['Hope','Concern','Confidence','Satisfaction'], ans:1 },
+          { q:'矛盾 means?',                     jp:'矛盾', opts:['Harmony','Agreement','Contradiction','Logic'], ans:2 },
+          { q:'根拠 means?',                     jp:'根拠', opts:['Conclusion','Evidence','Assumption','Theory'], ans:1 },
+          { q:'傾向 means?',                     jp:'傾向', opts:['Method','Tendency','Result','Request'],       ans:1 },
+          { q:'把握 means?',                     jp:'把握', opts:['Confusion','Grasp/Understanding','Guess','Loss'], ans:1 },
+          { q:'余地 means?',                     jp:'余地', opts:['Limit','Room/Leeway','Boundary','Lack'],      ans:1 },
         ]
       },
       N1: {
         label: 'Advanced · Mastery',
         vocab: [
-          { jp:'忖度', kana:'そんたく · sontaku', en:'Reading the air / Inferring', ex:'上司の意向を忖度する。|To infer the boss\'s intentions.' },
-          { jp:'逡巡', kana:'しゅんじゅん · shunjun', en:'Hesitation · Wavering', ex:'逡巡せずに決断した。|I decided without hesitation.' },
-          { jp:'蔑視', kana:'べっし · besshi', en:'Contempt · Looking down on', ex:'蔑視する態度をとる。|To adopt a contemptuous attitude.' },
-          { jp:'邁進', kana:'まいしん · maishin', en:'Pushing forward · Striving', ex:'目標に向かって邁進する。|To push forward toward the goal.' },
-          { jp:'慟哭', kana:'どうこく · doukoku', en:'Wailing / Anguished crying', ex:'慟哭の声が聞こえた。|A wailing voice was heard.' },
+          // Rare / literary nouns
+          { jp:'忖度',   kana:'そんたく · sontaku',       en:'Reading the air / Inferring',     ex:'上司の意向を忖度する。|To infer the boss\'s intentions.' },
+          { jp:'逡巡',   kana:'しゅんじゅん · shunjun',   en:'Hesitation · Wavering',           ex:'逡巡せずに決断した。|I decided without hesitation.' },
+          { jp:'蔑視',   kana:'べっし · besshi',          en:'Contempt · Looking down on',      ex:'蔑視する態度をとる。|To adopt a contemptuous attitude.' },
+          { jp:'邁進',   kana:'まいしん · maishin',       en:'Pushing forward · Striving',      ex:'目標に向かって邁進する。|To push forward toward the goal.' },
+          { jp:'慟哭',   kana:'どうこく · doukoku',       en:'Wailing / Anguished crying',      ex:'慟哭の声が聞こえた。|A wailing voice was heard.' },
+          { jp:'瑕疵',   kana:'かし · kashi',             en:'Defect / Flaw (legal/formal)',    ex:'契約の瑕疵を指摘した。|I pointed out a defect in the contract.' },
+          { jp:'杞憂',   kana:'きゆう · kiyuu',           en:'Needless worry / Unfounded fear', ex:'それは杞憂に終わった。|That turned out to be needless worry.' },
+          { jp:'恣意的', kana:'しいてき · shiiteki',      en:'Arbitrary / Capricious',          ex:'恣意的な判断は避けるべきだ。|Arbitrary judgments should be avoided.' },
+          { jp:'逓減',   kana:'ていげん · teigen',        en:'Gradual decrease / Diminution',   ex:'効果が逓減している。|The effect is gradually decreasing.' },
+          { jp:'僭越',   kana:'せんえつ · sen\'etsu',     en:'Presumptuous / Overstepping',     ex:'僭越ながら申し上げます。|Presumptuously, I would like to say.' },
+          // Verbs
+          { jp:'翻弄する', kana:'ほんろうする · honrou suru', en:'To toss about / manipulate',  ex:'運命に翻弄される。|To be tossed about by fate.' },
+          { jp:'諫める',  kana:'いさめる · isameru',      en:'To remonstrate / admonish',       ex:'部下を諫めました。|I admonished my subordinate.' },
+          { jp:'嘯く',   kana:'うそぶく · usobuku',       en:'To boast / play innocent',        ex:'知らないと嘯く。|To play innocent claiming ignorance.' },
+          { jp:'凌駕する', kana:'りょうがする · ryouga suru', en:'To surpass / outdo',          ex:'先人を凌駕する技術。|A technology that surpasses predecessors.' },
+          // Adjectives / expressions
+          { jp:'一概に', kana:'いちがいに · ichigai ni',   en:'Unconditionally / Universally',  ex:'一概に言えません。|You can\'t say that universally.' },
+          { jp:'概ね',   kana:'おおむね · oomune',         en:'Generally / For the most part',   ex:'概ね問題ありません。|There are generally no problems.' },
+          { jp:'些細な', kana:'ささいな · sasai na',       en:'Trivial / Insignificant',         ex:'些細なことに気を取られた。|I was distracted by a trivial matter.' },
+          { jp:'頑是ない', kana:'がんぜない · ganze nai',  en:'Innocent / Childlike',            ex:'頑是ない子供のように。|Like an innocent child.' },
+          // Rare academic
+          { jp:'敷衍',   kana:'ふえん · fuen',             en:'Elaboration / Expansion (idea)',  ex:'論点を敷衍して説明する。|To elaborate and explain the argument.' },
+          { jp:'撞着',   kana:'どうちゃく · douchaku',     en:'Contradiction / Paradox',         ex:'撞着した論理です。|It is a contradictory logic.' },
         ],
         kanji: [
           { char:'憂', read:'ゆう / うれ · yuu / ure', meaning:'Grief · Melancholy', strokes:15 },
@@ -1445,11 +2009,16 @@
           { char:'諦', read:'たい / てい / あきら · tai', meaning:'Abandon · Resignation', strokes:16 },
         ],
         quiz: [
-          { q:'忖度 describes?', jp:'忖度', opts:['Criticism','Inferred intent','Strict rules','Open debate'], ans:1 },
-          { q:'〜をもって is used in?', jp:'', opts:['Casual speech','Formal announcements','Questions only','Negative sentences'], ans:1 },
-          { q:'邁進 means?', jp:'邁進', opts:['Retreat','Hesitate','Push forward','Surrender'], ans:2 },
-          { q:'Which kanji means "wisdom"?', jp:'', opts:['魁','憂','叡','諦'], ans:2 },
-          { q:'逡巡 means?', jp:'逡巡', opts:['Determination','Courage','Hesitation','Celebration'], ans:2 },
+          { q:'忖度 describes?',              jp:'忖度', opts:['Criticism','Inferred intent','Strict rules','Open debate'], ans:1 },
+          { q:'〜をもって is used in?',       jp:'',     opts:['Casual speech','Formal announcements','Questions only','Negative sentences'], ans:1 },
+          { q:'邁進 means?',                  jp:'邁進', opts:['Retreat','Hesitate','Push forward','Surrender'],         ans:2 },
+          { q:'Which kanji means "wisdom"?',  jp:'',     opts:['魁','憂','叡','諦'],                                     ans:2 },
+          { q:'逡巡 means?',                  jp:'逡巡', opts:['Determination','Courage','Hesitation','Celebration'],    ans:2 },
+          { q:'杞憂 means?',                  jp:'杞憂', opts:['Real danger','Needless worry','Past regret','Future plan'], ans:1 },
+          { q:'瑕疵 means?',                  jp:'瑕疵', opts:['Contract','Defect','Clause','Signature'],                ans:1 },
+          { q:'一概に means?',                jp:'一概に', opts:['Specifically','Universally','Rarely','Privately'],     ans:1 },
+          { q:'恣意的 means?',                jp:'恣意的', opts:['Systematic','Logical','Arbitrary','Careful'],          ans:2 },
+          { q:'些細な means?',                jp:'些細な', opts:['Serious','Trivial','Complex','Clear'],                 ans:1 },
         ]
       }
     };
@@ -1474,15 +2043,27 @@
     ];
 
     /* --------------------------------------------------------
-       B. STATE: per-level flashcard & kanji index
+       B. STATE: per-level flashcard tracking
+       wordStatus: array of 'unseen' | 'learning' | 'learned'
+       cardIdx: current card index position
+       kanjiIdx: current kanji index
     -------------------------------------------------------- */
+    function makeWordStatus(lvl) {
+      return new Array(DATA[lvl].vocab.length).fill('unseen');
+    }
+
     const state = {
-      N5: { cardIdx:0, kanjiIdx:0 },
-      N4: { cardIdx:0, kanjiIdx:0 },
-      N3: { cardIdx:0, kanjiIdx:0 },
-      N2: { cardIdx:0, kanjiIdx:0 },
-      N1: { cardIdx:0, kanjiIdx:0 },
+      N5: { cardIdx:0, kanjiIdx:0, wordStatus: [] },
+      N4: { cardIdx:0, kanjiIdx:0, wordStatus: [] },
+      N3: { cardIdx:0, kanjiIdx:0, wordStatus: [] },
+      N2: { cardIdx:0, kanjiIdx:0, wordStatus: [] },
+      N1: { cardIdx:0, kanjiIdx:0, wordStatus: [] },
     };
+
+    // Initialise word status arrays
+    ['N5','N4','N3','N2','N1'].forEach(lvl => {
+      state[lvl].wordStatus = makeWordStatus(lvl);
+    });
 
     /* --------------------------------------------------------
        C. LEVEL SWITCHER
@@ -1518,45 +2099,193 @@
     /* --------------------------------------------------------
        D. FLASHCARD LOGIC
     -------------------------------------------------------- */
-    function renderCard(lvl) {
-      const idx = state[lvl].cardIdx;
-      const cards = DATA[lvl].vocab;
-      const card = cards[idx % cards.length];
-      const fc = document.getElementById(`fc-${lvl}`);
 
-      // Reset flip
+    /** Render the card at current index for a given level */
+    function renderCard(lvl) {
+      const s     = state[lvl];
+      const cards = DATA[lvl].vocab;
+      const total = cards.length;
+      const idx   = s.cardIdx % total;
+      const card  = cards[idx];
+      const fc    = document.getElementById(`fc-${lvl}`);
+
+      if (!fc) return; // panel may not exist for N4–N1 yet in simplified mode
+
+      // Reset flip state
       fc.classList.remove('flipped');
 
-      // Update content
+      // Update card content
       document.getElementById(`fc-${lvl}-jp`).textContent   = card.jp;
       document.getElementById(`fc-${lvl}-kana`).textContent = card.kana;
       document.getElementById(`fc-${lvl}-en`).textContent   = card.en;
       const [exJp, exEn] = card.ex.split('|');
       document.getElementById(`fc-${lvl}-ex`).innerHTML = `${exJp}<br><em>${exEn}</em>`;
 
-      // Render progress dots
-      renderDots(lvl);
+      // Update counter (only N5 has the full UI; others use simpler dots)
+      const vcCur = document.getElementById(`vc-${lvl}-cur`);
+      if (vcCur) vcCur.textContent = idx + 1;
+
+      // Update per-word status chip (N5 only)
+      updateWordChip(lvl, idx);
+
+      // Update progress bar and overall status badge
+      updateProgressUI(lvl);
+
+      // Legacy dots for N4–N1
+      const dotsWrap = document.getElementById(`dots-${lvl}`);
+      if (dotsWrap) renderDots(lvl);
     }
 
+    /** Flip the card to show answer */
     function flipCard(lvl) {
       document.getElementById(`fc-${lvl}`).classList.toggle('flipped');
     }
 
+    /**
+     * Handle button actions:
+     *  'wrong'   → mark as 'learning' (needs more practice), advance
+     *  'skip'    → do NOT change status, just advance
+     *  'correct' → mark as 'learned', advance
+     */
     function nextCard(lvl, result) {
-      // In a real app, 'wrong' would re-queue; here we simply advance
-      state[lvl].cardIdx = (state[lvl].cardIdx + 1) % DATA[lvl].vocab.length;
+      const s     = state[lvl];
+      const total = DATA[lvl].vocab.length;
+      const idx   = s.cardIdx % total;
+
+      if (result === 'correct') {
+        s.wordStatus[idx] = 'learned';
+      } else if (result === 'wrong') {
+        // Only downgrade if not already learned
+        if (s.wordStatus[idx] !== 'learned') {
+          s.wordStatus[idx] = 'learning';
+        }
+      }
+      // 'skip' → status unchanged
+
+      // Advance to next card
+      s.cardIdx = (s.cardIdx + 1) % total;
+      renderCard(lvl);
+
+      // Check if all words are learned (N5 only has full banner)
+      checkCompletion(lvl);
+    }
+
+    /** Update the per-word status chip below the flashcard */
+    function updateWordChip(lvl, idx) {
+      const chip = document.getElementById(`wsc-${lvl}`);
+      if (!chip) return;
+      const st = state[lvl].wordStatus[idx];
+      chip.className = 'word-status-chip';
+      if (st === 'learned') {
+        chip.classList.add('wsc-learned');
+        chip.textContent = '✓ Learned';
+      } else if (st === 'learning') {
+        chip.classList.add('wsc-learning');
+        chip.textContent = '↻ Still Learning';
+      } else {
+        chip.classList.add('wsc-notlearned');
+        chip.textContent = '○ Not learned yet';
+      }
+    }
+
+    /**
+     * Update the 3-colour progress bar, labels, and overall status badge.
+     * Overall badge states:
+     *   Not Started  → 0 words touched
+     *   Still Learning → some words seen but not all learned
+     *   Completed   → all words marked 'learned'
+     */
+    function updateProgressUI(lvl) {
+      const s     = state[lvl];
+      const total = DATA[lvl].vocab.length;
+      const gotCount     = s.wordStatus.filter(x => x === 'learned').length;
+      const againCount   = s.wordStatus.filter(x => x === 'learning').length;
+      const unseenCount  = total - gotCount - againCount;
+
+      // Progress bar widths
+      const pLearned  = document.getElementById(`vpc-${lvl}-learned`);
+      const pLearning = document.getElementById(`vpc-${lvl}-learning`);
+      if (pLearned)  pLearned.style.width  = `${(gotCount   / total) * 100}%`;
+      if (pLearning) pLearning.style.width = `${(againCount / total) * 100}%`;
+
+      // Label counts
+      const lGot    = document.getElementById(`vpl-${lvl}-got`);
+      const lAgain  = document.getElementById(`vpl-${lvl}-again`);
+      const lUnseen = document.getElementById(`vpl-${lvl}-unseen`);
+      if (lGot)    lGot.textContent    = gotCount;
+      if (lAgain)  lAgain.textContent  = againCount;
+      if (lUnseen) lUnseen.textContent = unseenCount;
+
+      // Overall status badge
+      const badge     = document.getElementById(`vsb-${lvl}`);
+      const badgeIcon = document.getElementById(`vsb-${lvl}-icon`);
+      const badgeText = document.getElementById(`vsb-${lvl}-text`);
+      if (!badge) return;
+
+      badge.className = 'vocab-status-badge';
+      if (gotCount === total) {
+        badge.classList.add('status-completed');
+        if (badgeIcon) badgeIcon.textContent = '✓';
+        if (badgeText) badgeText.textContent = 'Completed!';
+      } else if (gotCount + againCount === 0) {
+        badge.classList.add('status-notlearned');
+        if (badgeIcon) badgeIcon.textContent = '○';
+        if (badgeText) badgeText.textContent = 'Not Started';
+      } else {
+        badge.classList.add('status-learning');
+        if (badgeIcon) badgeIcon.textContent = '↻';
+        if (badgeText) badgeText.textContent = 'Still Learning';
+      }
+    }
+
+    /** Show completion banner when all words are learned (N5 only) */
+    function checkCompletion(lvl) {
+      const s     = state[lvl];
+      const total = DATA[lvl].vocab.length;
+      const gotCount = s.wordStatus.filter(x => x === 'learned').length;
+      const banner = document.getElementById(`vcb-${lvl}`);
+      if (!banner) return;
+
+      if (gotCount === total) {
+        // Hide the flashcard UI, show banner
+        document.getElementById(`fc-${lvl}`).style.display = 'none';
+        banner.style.display = 'flex';
+        spawnPetals(10);
+      }
+    }
+
+    /** Reset all vocab statuses back to unseen */
+    function resetVocab(lvl) {
+      const s = state[lvl];
+      s.wordStatus = makeWordStatus(lvl);
+      s.cardIdx = 0;
+      const banner = document.getElementById(`vcb-${lvl}`);
+      if (banner) banner.style.display = 'none';
+      const fc = document.getElementById(`fc-${lvl}`);
+      if (fc) fc.style.display = '';
       renderCard(lvl);
     }
 
+    /** Simple dot progress for N4–N1 (those panels have no full tracker UI) */
     function renderDots(lvl) {
       const wrap = document.getElementById(`dots-${lvl}`);
-      const total = DATA[lvl].vocab.length;
+      if (!wrap) return;
+      const total   = DATA[lvl].vocab.length;
       const current = state[lvl].cardIdx % total;
       wrap.innerHTML = '';
-      for (let i = 0; i < total; i++) {
+      // Show max 20 dots to avoid overflow
+      const show = Math.min(total, 20);
+      for (let i = 0; i < show; i++) {
         const d = document.createElement('span');
-        d.className = 'dot' + (i < current ? ' done' : i === current ? ' active' : '');
+        const st = state[lvl].wordStatus[i];
+        d.className = 'dot' + (st === 'learned' ? ' done' : i === current ? ' active' : '');
         wrap.appendChild(d);
+      }
+      if (total > 20) {
+        const more = document.createElement('span');
+        more.style.cssText = 'font-size:0.55rem;color:var(--text-muted);align-self:center;margin-left:2px';
+        more.textContent = `+${total - 20}`;
+        wrap.appendChild(more);
       }
     }
 
@@ -1812,6 +2541,15 @@
     ['N5','N4','N3','N2','N1'].forEach(lvl => {
       renderCard(lvl);
       renderKanji(lvl);
+
+      // Set correct word totals in counter labels
+      const tot = document.getElementById(`vc-${lvl}-tot`);
+      if (tot) tot.textContent = DATA[lvl].vocab.length;
+
+      const lUnseen = document.getElementById(`vpl-${lvl}-unseen`);
+      if (lUnseen) lUnseen.textContent = DATA[lvl].vocab.length;
+
+      updateProgressUI(lvl);
     });
 
     // Spawn a couple of welcome petals
